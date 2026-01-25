@@ -89,7 +89,23 @@ This section is important because it outlines the concepts that you will later i
 
 ---
 
-:pencil2: *Write your text here and draw the diagram*
+The API is built around five main concepts that represent the core entities in a coding contest workflow.
+
+A User represents any person interacting with the system. Users can take on different roles such as organizer, participant, or judge. The same user can participate in multiple contests with different roles in each one.
+
+A Contest represents a single coding competition or hackathon event. Each contest has a name, description, start date, end date, submission deadline, and a defined set of judging criteria. Contests serve as the organizing structure that connects teams, submissions, and evaluations.
+
+A Team represents a group of participants competing together in a specific contest. Each team has a name and consists of one or more members. Solo participants are treated as single-member teams. A team is always linked to exactly one contest.
+
+A Submission represents a project that a team uploads for evaluation. It includes a title, description, repository link, and optional demo or video links. Each submission belongs to one team and one contest. The system tracks when submissions are created and stores version history if teams update their work.
+
+A Score represents the evaluation given by a judge for a specific submission. Each score contains numerical ratings based on the contest judging criteria and optional written feedback. Judges evaluate submissions only for contests they are assigned to.
+
+The diagram below shows the relationships among these five concepts.
+
+<img src="uploads/ccs_diagram.png"></img>
+
+The diagram illustrates how these concepts connect. Users join teams as members. Teams register for contests. Teams create submissions for their contest. Judges (who are also users) evaluate submissions by assigning scores. A contest can have multiple teams, each team can have one submission, and each submission can receive scores from multiple judges.
 
 ---
 
