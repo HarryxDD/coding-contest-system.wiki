@@ -143,9 +143,9 @@ The purpose of this task is to get more familiar with what an API is. This will 
 
 ---
 
+A related API is the Eventbrite API (https://www.eventbrite.com/platform/docs/introduction), which manages events, ticket sales, and attendee registrations. The API allows users to create and publish events, manage ticket types and pricing, track attendee registrations, and retrieve analytics about event performance. Similar to Coding Contest System API, organizations use Eventbrite API to integrate event management into their own platforms without building ticketing infrastructure from scratch.
 
-
-:pencil2: *Write your text here*
+An example client using the Eventbrite API is Zapier, an automation platform that connects different web services. Zapier's Eventbrite integration lets users create automated workflows, such as adding new Eventbrite attendees to a Google Sheets spreadsheet or sending a Slack notification when someone registers for an event. When a user sets up such an automation, Zapier authenticates with both the Eventbrite API and the target service API, then monitors the Eventbrite API for new registrations using GET requests to the attendees endpoint. When it detects a new attendee, it retrieves their information from the API and forwards it to the other service. This shows how the Coding Contest System API could enable similar integrations, allowing developers to build automation tools that react to new contest registrations, submissions, or score updates without building custom monitoring systems.
 
 ---
 
