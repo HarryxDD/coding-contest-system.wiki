@@ -60,7 +60,9 @@ A really short version of an overview for the RESTful Web API could be:
 
 ---
 
-:pencil2: *Write your description here*
+:pencil2: The Coding Contest System API manages coding competitions from start to finish. Organizers create contests and define judging criteria. Teams register for contests and submit their projects with code repositories and demo links. Judges evaluate submissions and provide scores based on the criteria. The API calculates rankings and provides results. The API fits into a larger event management environment where other components handle different tasks like public websites, payment processing, or email notifications.
+
+Different applications can use the API simultaneously. Organizers might manage contests through a web dashboard. Participants could register and submit via a mobile app. Judges might evaluate projects on tablets. A display screen could show live leaderboards at the event venue. All these interfaces connect to the same endpoints, ensuring everyone works with consistent data under the same competition rules.
 
 ---
 
