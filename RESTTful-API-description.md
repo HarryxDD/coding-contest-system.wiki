@@ -60,7 +60,9 @@ A really short version of an overview for the RESTful Web API could be:
 
 ---
 
-:pencil2: The Coding Contest System API manages coding competitions from start to finish. Organizers create contests and define judging criteria. Teams register for contests and submit their projects with code repositories and demo links. Judges evaluate submissions and provide scores based on the criteria. The API calculates rankings and provides results. The API fits into a larger event management environment where other components handle different tasks like public websites, payment processing, or email notifications.
+The Coding Contest System API manages coding competitions from start to finish. Organizers create contests and define judging criteria. Teams register for contests and submit their projects with code repositories and demo links. Judges evaluate submissions and provide scores based on the criteria. The API calculates rankings and provides results.
+
+The API fits into a larger event management environment where other components handle different tasks like public websites, payment processing, or email notifications. For example, a university might run a separate student portal for logins and fee payments, a marketing website for promoting contests, and a notification service for sending deadline reminders or announcements. The Coding Contest System API serves as the backbone where all these components come to store and retrieve structured information about contests, teams, submissions, and judging results.
 
 Different applications can use the API simultaneously. Organizers might manage contests through a web dashboard. Participants could register and submit via a mobile app. Judges might evaluate projects on tablets. A display screen could show live leaderboards at the event venue. All these interfaces connect to the same endpoints, ensuring everyone works with consistent data under the same competition rules.
 
@@ -125,12 +127,11 @@ Describe at least one client and one service that could use your Web API. You mu
 
 ---
 
-:pencil2: API consume / API uses
- A client that could use this API is a web-based dashboard for organizers, participants, and judges. Developers building such a dashboard would use the API to authenticate users and manage their sesions. For organizers, the dashboard would call API endpoints to create contests, define judging criteria, and retrieve lists of registered teams and submissions. Participants would interact with features that call the API to browse open contests, create or join teams, and submit project with repository links. Judges would use interfaces that fetch assigned submissions from the API, submit numerical scores based on contest criteria, and provide written feedback. The dashboard would retrieve calculated rankings from the API to display final results.
+A client that could use this API is a web-based dashboard for organizers, participants, and judges. Developers building such a dashboard would use the API to authenticate users and manage their sessions. For organizers, the dashboard would call API endpoints to create contests, define judging criteria, and retrieve lists of registered teams and submissions. Participants would interact with features that call the API to browse open contests, create or join teams, and submit projects with repository links. Judges would use interfaces that fetch assigned submissions from the API, submit numerical scores based on contest criteria, and provide written feedback. The dashboard would retrieve calculated rankings from the API to display final results.
 
-A service that could consume this API is a Discord bot for managing community hackathons. Bot developers would integrate API calls to register Discord users as team members when they join hackathon channels. The bot would periodically query the API for active contests and submission statuses, then send reminders to teams that have not submitted. During judging, the bot would fetch leaderboard data at regular intervals and post updates to Discord channels. The bot would depend on the API for contest data rather than maintaining its own database.
+A service that could consume this API is a Discord bot for managing community hackathons. Bot developers would integrate API calls to register Discord users as team members when they join hackathon channels. The bot would periodically query the API for active contests and submission statuses, then send reminders to teams that have not submitted. During judging, the bot would fetch leaderboard data at regular intervals and post updates to Discord channels. The bot would rely entirely on the API for contest data rather than maintaining its own database.
 
-
+---
 
 ## Related work
 <details>
@@ -150,12 +151,23 @@ The purpose of this task is to get more familiar with what an API is. This will 
 
 A related API is the Eventbrite API (https://www.eventbrite.com/platform/docs/introduction), which manages events, ticket sales, and attendee registrations. The API allows users to create and publish events, manage ticket types and pricing, track attendee registrations, and retrieve analytics about event performance. Similar to Coding Contest System API, organizations use Eventbrite API to integrate event management into their own platforms without building ticketing infrastructure from scratch.
 
-The Eventbrite API can be classified as a CRUD-style REST API. It organizes functionality around resources like events, organizations, users, and orders, each accessible through predictable URL patterns. For example, retrieving an event uses GET /v3/events/{event_id}/, creating a new event uses POST /v3/organizations/{organization_id}/events/, and updating event details uses POST /v3/events/{event_id}/. The API uses standard HTTP methods (GET, POST, PATCH, DELETE) and returns JSON responses. Authentication is stateless, requiring an OAuth token with each request. The API follows RESTful principles with resource-based URLs and standard HTTP methods. Like most modern REST APIs, it focuses on clear resource structures and CRUD operations rather than implementing hypermedia controls. This matches the approach planned for the Coding Contest System API, which will expose contests, teams, and submissions as resources with similar CRUD operations.
+The Eventbrite API can be classified as a CRUD-style REST API. It organizes functionality around resources like events, organizations, users, and orders, each accessible through predictable URL patterns. For example, retrieving an event uses:
+```http
+GET /v3/events/{event_id}/
+```
+Creating a new event uses:
+```http
+POST /v3/organizations/{organization_id}/events/
+```
+And updating event details uses:
+```http
+POST /v3/events/{event_id}/
+```
+The API uses standard HTTP methods (GET, POST, PATCH, DELETE) and returns JSON responses. Authentication is stateless, requiring an OAuth token with each request. The API follows RESTful principles with resource-based URLs and standard HTTP methods. Like most modern REST APIs, it focuses on clear resource structures and CRUD operations rather than implementing hypermedia controls. This matches the approach planned for the Coding Contest System API, which will expose contests, teams, and submissions as resources with similar CRUD operations.
 
 An example client using the Eventbrite API is Zapier, an automation platform that connects different web services. Zapier's Eventbrite integration lets users create automated workflows, such as adding new Eventbrite attendees to a Google Sheets spreadsheet or sending a Slack notification when someone registers for an event. When a user sets up such an automation, Zapier authenticates with both the Eventbrite API and the target service API, then monitors the Eventbrite API for new registrations using GET requests to the attendees endpoint. When it detects a new attendee, it retrieves their information from the API and forwards it to the other service. This shows how the Coding Contest System API could enable similar integrations, allowing developers to build automation tools that react to new contest registrations, submissions, or score updates without building custom monitoring systems.
 
 ---
-
 
 ## Resources allocation
 |**Task** | **Student**|**Estimated time**|
