@@ -160,8 +160,10 @@ An example client using the Eventbrite API is Zapier, an automation platform tha
 ## Resources allocation
 |**Task** | **Student**|**Estimated time**|
 |:------: |:----------:|:----------------:|
-|||| 
-|||| 
-|||| 
-|||| 
-|||| 
+| API Overview section        | Muhammad Abdur Rehman     | 2h      |
+| Main concepts and relations | Vu Truong                 | 2h      |
+| Relation Diagram creation   | Vu Truong, Mubeen Khan    | 2h, 2h  |
+| API consumers section       | Muhammad Abdur Rehman     | 2h      |
+| Related work research       | Mubeen Khan, Eshmam Rayed | 2h, 2h  |
+| Document review and editing | All members               | 2h each |
+| Final proofreading          | Eshmam Rayed              | 2h      |
