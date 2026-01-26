@@ -125,7 +125,10 @@ Describe at least one client and one service that could use your Web API. You mu
 
 ---
 
-:pencil2: *Write your text here*
+:pencil2: API consume / API uses
+ A client that could use this API is a web-based dashboard for organizers, participants, and judges. Developers building such a dashboard would use the API to authenticate users and manage their sesions. For organizers, the dashboard would call API endpoints to create contests, define judging criteria, and retrieve lists of registered teams and submissions. Participants would interact with features that call the API to browse open contests, create or join teams, and submit project with repository links. Judges would use interfaces that fetch assigned submissions from the API, submit numerical scores based on contest criteria, and provide written feedback. The dashboard would retrieve calculated rankings from the API to display final results.
+
+A service that could consume this API is a Discord bot for managing community hackathons. Bot developers would integrate API calls to register Discord users as team members when they join hackathon channels. The bot would periodically query the API for active contests and submission statuses, then send reminders to teams that have not submitted. During judging, the bot would fetch leaderboard data at regular intervals and post updates to Discord channels. The bot would depend on the API for contest data rather than maintaining its own database.
 
 
 
