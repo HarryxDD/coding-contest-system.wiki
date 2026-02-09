@@ -120,7 +120,32 @@ For this section you can use a visual tool to generate a diagram. Be sure that t
 
 ---
 
-:pencil2: *You do not need to write anything in this section, just complete the implementation.*
+The database implementation is fully completed in the project repository.
+
+The following items are provided as required:
+
+- **ORM models and relations**  
+  All database tables are implemented using TypeORM entities. The models define column types, constraints, primary keys, foreign keys, and relationships exactly as described in the database design section.
+
+- **Database schema generation**  
+  The database schema is generated using TypeORM migrations. Migration files are included in the repository and can be executed to recreate the full database structure from scratch.
+
+- **Populated database**  
+  Seed scripts are implemented using the ORM models to populate the database with example data. The seed data includes users, contests, teams, submissions, judge assignments, and scores, allowing the database to be tested immediately.
+
+- **Database scripts**  
+  Scripts for running migrations and seeds are provided via npm commands:
+  - `npm run typeorm migration:run`
+  - `npm run seed:run`
+
+- **README documentation**  
+  A `README.md` file is included in the repository and contains:
+  - a list of all project dependencies and how to install them
+  - the database system used (PostgreSQL)
+  - instructions for configuring environment variables
+  - step-by-step instructions to create, migrate, and populate the database
+
+No additional manual SQL steps are required. The database can be fully recreated and populated using the provided scripts and documentation.
 
 ---
 
