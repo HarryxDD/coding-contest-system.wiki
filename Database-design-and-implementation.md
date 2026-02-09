@@ -86,7 +86,13 @@ For this section you can use a visual tool to generate a diagram. Be sure that t
 ||||||| 
 ||||||| 
 
-:pencil2: *Do not forget to include a diagram presenting the relations*
+---
+
+### **Database Diagram**
+
+![Database Schema Diagram](uploads/database-schema.png)
+
+*The diagram shows all eight tables with their relationships. Primary keys are marked, and foreign key relationships are indicated with arrows showing one-to-many and many-to-many connections through junction tables.*
 
 ---
 
