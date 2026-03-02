@@ -52,14 +52,17 @@ A list of all resourcess. Each resource should include its URL, a short descript
 
 ---
 
-:pencil2: *List your resources here. You can use the table below for listing resources. You can also list unimplemented resources if you think they are worth mentioning*
-
-|  Resource name       | Resource url | Resource description | Supported Methods    | Implemented |
-|:-------------------: |:------------:|:--------------------:|:--------------------:|:-----------:|
-|Auth|`/auth/login`, `/auth/register`|User authentication and JWT generation|POST|Yes|
-|Users|`/users`, `users/:id`|Managing user profiles and roles|GET, POST, PATCH, DELETE|Yes|
-|Contests|`/contests`, `contests/:id`|Creating and managing contests|GET, POST, PATCH, DELETE|Yes|
-|Submissions|`/submissions`, `submissions/:id`|Managing submissions|GET, POST, PATCH, DELETE|Yes|
+| Resource name | Resource url | Resource description | Supported Methods | Implemented |
+|:-------------------:|:------------:|:--------------------:|:--------------------:|:-----------:|
+| Auth | `/auth/login`, `/auth/register` | User authentication and JWT token generation | POST | Yes |
+| Users | `/users`, `/users/:id` | Managing user profiles and roles | GET, PATCH, DELETE | Yes |
+| Contests | `/contests`, `/contests/:id` | Creating and managing hackathon contests | GET, POST, PATCH, DELETE | Yes |
+| Teams | `/teams`, `/teams/:id` | Forming and managing teams within a contest | GET, POST, PATCH, DELETE | Yes |
+| Team Members | `/teams/:id/members`, `/teams/:id/members/:userId` | Adding and removing members from a team | GET, POST, DELETE | Yes |
+| Submissions | `/submissions`, `/submissions/:id` | Submitting a project to a contest | GET, POST, PATCH, DELETE | Yes |
+| Judge Assignments | `/judge-assignments`, `/judge-assignments/:id` | Assigning judges to specific contests | GET, POST, DELETE | Yes |
+| Judging Criteria | `/contests/:id/criteria`, `/contests/:id/criteria/:criteriaId` | Defining scoring criteria for a contest | GET, POST, PATCH, DELETE | Yes |
+| Scores | `/scores`, `/scores/:id` | Judges scoring submissions per criterion | GET, POST, PATCH, DELETE | Yes |
 
 ---
 
@@ -134,7 +137,14 @@ In this section it is your responsibility that your API handles requests correct
 </details>
 
 ---
-:pencil2: *Most important part of this section is completing the implementation. Write down here a short reflection on which are the main errors you have solved thanks to the functional tests.*
+
+We implemented functional and end-to-end testing using Jest and Supertest. Each test suite (`*.spec.ts`) boots a full NestJS application instance and sends real HTTP requests against the running server, then checks both the HTTP status codes and the JSON response bodies.
+
+The testing effort revealed a few real issues that we would not have caught otherwise. The most significant issues were related to authentication, authorization, and input validation. Early on, certain protected routes were returning `200 OK` even when no JWT was attached, because the guard was not applied at the right level. The E2E tests caught this immediately. We fixed it by enforcing `JwtAuthGuard` consistently at the controller level. We also caught a case where a `PARTICIPANT` could create a contest (which is an `ORGANIZER`-only action) because the `RolesGuard` compared role names in a case-sensitive way that did not match our enum values. This would have been a security issue in production.
+
+Tests also helped us validate that invalid inputs are handled properly. Sending a malformed UUID as a path parameter (e.g., `/contests/not-a-uuid`) returns `400 Bad Request` thanks to `ParseUUIDPipe`, and submitting incomplete JSON bodies (missing required fields) correctly returns `400` with descriptive validation error messages from `class-validator`.
+
+Similar validation and authorization checks were applied across other modules. For teams, tests confirmed that attempting to join a full team returns `400 Bad Request`, and that a user cannot join the same team twice. For submissions, the unique constraint of one submission per team per contest was verified by attempting a second submission from the same team, which correctly returned `409 Conflict`. For scores, tests confirmed that a judge cannot submit a score exceeding the criterion's `max_score`, and that an unassigned judge attempting to score a submission receives `403 Forbidden`.
 
 ---
 
@@ -153,7 +163,15 @@ Explain briefly how your API meets REST principles. Focus specially in these thr
 
 ---
 
-:pencil2: *Write your text here*
+The API follows REST constraints in its routing and method design. The three principles apply as follows:
+
+**Addressability:** Every resource in the system has its own unique URI. Contest collections sit at `/contests`, and a single contest is always reachable at `/contests/:id`. The same pattern applies across all modules. For example, `/teams/:id/members` gives you the member list of a specific team, and `/submissions/:id` points to one specific submission. There are no ambiguous or overloaded endpoints.
+
+**Uniform Interface:** HTTP methods are used strictly by their intended semantics. `GET` is always read-only and never causes side effects. `POST` creates new resources (e.g., `POST /teams` registers a new team). `PATCH` applies partial updates (e.g., `PATCH /contests/:id` lets an organizer change the deadline without touching other fields). `DELETE` removes the resource entirely. All responses come back as JSON, and list endpoints always return a consistent paginated shape using `InfinityPaginationResponseDto`.
+
+**Statelessness:** The server holds zero session state. Every request must carry all the information needed to process it. Authentication is handled through a self-contained JWT sent in the `Authorization: Bearer <token>` header. The server does not track sessions or store login state anywhere. If the token is missing or expired, the request fails immediately with `401 Unauthorized`.
+
+**Connectedness:** Related resources reference each other through IDs that map to real endpoints. A submission payload includes a `contestId` and `teamId`, so a client can follow up with `GET /contests/{contestId}` or `GET /teams/{teamId}` to fetch the parent resources. This makes it possible for clients to navigate related resources naturally.
 
 ---
 
@@ -182,7 +200,9 @@ Write a short rationale of how URL converters are used, including your thoughts 
 
 ---
 
-:pencil2: *Write your text here*
+We use NestJS's built-in `ParseUUIDPipe` on every route that accepts an `:id` parameter. This includes `/users/:id`, `/contests/:id`, `/teams/:id`, `/submissions/:id`, `/scores/:id`, and `/judge-assignments/:id`. Since all primary keys are UUID v4 values, validating them at the pipe level ensures malformed IDs (like `/contests/abc123`) never reach the service or database layer. The pipe intercepts it and returns a `400 Bad Request` immediately.
+
+UUID validation is inexpensive and provides immediate feedback to the client. The only case where we chose not to apply a converter is on query string parameters like `?page=1&limit=10`. These parameters are handled by the DTO's `class-transformer` decorators (`@Type(() => Number)`) rather than a pipe, since they are optional and default values need to apply first.
 
 ---
 
@@ -199,7 +219,9 @@ Write a short description of your JSON schemas, including key decision making fo
 
 ---
 
-:pencil2: *Write your text here*
+All incoming request bodies are validated through DTOs decorated with `class-validator` annotations. We enabled a global `ValidationPipe` with `{ whitelist: true }` so any extra fields in the request body are silently stripped before the data reaches the controller. This prevents clients from injecting unexpected fields that could affect business logic.
+
+Key decisions: `@IsEmail()` is used on registration to catch obviously invalid email formats early. `@IsUUID()` is applied to any field that references another resource (e.g., `contestId` in a team creation request), which ties into the same UUID-first approach as our URL converters. Enums like `SubmissionStatusEnum` and `RoleEnum` are validated with `@IsEnum()` so clients cannot pass arbitrary strings into those fields. Numeric fields like `score` use `@Min(0)` and the max is checked at the service layer against the criterion's `max_score`. Any payload that fails validation gets back a `400 Bad Request` with a `message` array that tells the client exactly which fields are wrong.
 
 ---
 
@@ -216,7 +238,9 @@ Explain your caching decisions here. Include an explanation for every GET method
 
 ---
 
-:pencil2: *Write your text here*
+Caching was not implemented in this version of the API. All `GET` requests query the database directly. For the current scope of the course project, the dataset size and expected traffic volume do not justify introducing caching complexity.
+
+If the system were extended to a production environment, caching would be a natural optimization step. The most suitable candidates would be `GET /contests` and `GET /contests/:id`, since these endpoints are read-heavy and change infrequently. A short time-to-live cache of 30 to 60 seconds using NestJS’s built-in `CacheInterceptor` with a Redis store would reduce database load under higher traffic conditions.
 
 ---
 
@@ -235,16 +259,26 @@ To enforce strict security, we require authentication for retrieving and mutatin
 
 ---
 
-:pencil2: *Write your text here*
+We implemented JWT Bearer authentication using `@nestjs/passport` and `@nestjs/jwt`. The only publicly accessible endpoints are `POST /auth/login` and `POST /auth/register`. Every other route requires a valid JWT in the `Authorization: Bearer <token>` header.
+
+Beyond authentication, we layered Role-Based Access Control using a custom `@Roles()` decorator and `RolesGuard`. The guard reads `req.user.role` from the decoded token and checks it against the roles allowed for that endpoint. For example, `POST /contests` is restricted to `ORGANIZER` and `ADMIN` roles. A `PARTICIPANT` hitting that endpoint receives `403 Forbidden` even with a valid token. Similarly, only an assigned judge (verified by checking `judge_assignments`) can submit scores for a submission.
+
+This two-layer approach keeps authentication and authorization responsibilities clearly separated.
 
 ---
 
+### Use of AI-tools
+
+We utilized AI tools primarily to help us understand framework-related errors encountered during module implementation, as well as for language refinement and formatting when drafting our documentation. Additionally, to handle repetitive boilerplate code, we asked AI to generate the initial file structures for our hexagonal architecture, such as the mapper and repository files. Our team manually implemented all of the core business logic, including the services and controllers.
+
+---
 ## Resources allocation
-|**Task** | **Student**|**Estimated time**|
-|:------: |:----------:|:----------------:|
-|||| 
-|||| 
-|||| 
-|||| 
 
-
+| **Task** | **Student** | **Estimated time** |
+|:------:|:----------:|:----------------:|
+| Authentication and Contests modules implementation with corresponding E2E tests | Vu Truong | 8h |
+| Teams module, Team Members module, and corresponding E2E tests | Mubeen Khan | 8h |
+| Submissions module, Scores module, and corresponding E2E tests | Eshmam Rayed | 8h |
+| Judge Assignments module, Judging Criteria module, and corresponding E2E tests | Muhammad Abdur Rehman | 8h |
+| Implementation documentation writing | All members | 6h |
+| Final documentation review and proofreading | Vu Truong, Mubeen Khan, Eshmam Rayed | 1h |
