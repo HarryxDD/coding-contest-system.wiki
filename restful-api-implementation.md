@@ -56,8 +56,10 @@ A list of all resourcess. Each resource should include its URL, a short descript
 
 |  Resource name       | Resource url | Resource description | Supported Methods    | Implemented |
 |:-------------------: |:------------:|:--------------------:|:--------------------:|:-----------:|
-|Resource Name 1       |              |                      |                      |             |
-|Resource Name 2       |              |                      |                      |             |
+|Auth|`/auth/login`, `/auth/register`|User authentication and JWT generation|POST|Yes|
+|Users|`/users`, `users/:id`|Managing user profiles and roles|GET, POST, PATCH, DELETE|Yes|
+|Contests|`/contests`, `contests/:id`|Creating and managing contests|GET, POST, PATCH, DELETE|Yes|
+|Submissions|`/submissions`, `submissions/:id`|Managing submissions|GET, POST, PATCH, DELETE|Yes|
 
 ---
 
@@ -225,7 +227,9 @@ Explain your caching decisions here. Include an explanation for every GET method
 :bookmark_tabs:&nbsp;&nbsp;<strong>Fill this section if you implemented authentication</strong>
 </summary>
 <bloquote>
-Explain your authentication scheme here. Describe the authentication requirements for each resource in your API, and your reasoning for the decisions. In addition, provide a plan for how API keys will be distributed, even if the distribution is not currently implemented.
+We implemented JWT (JSON Web Token) Bearer authentication using the `@nestjs/passport` and `@nestjs/jwt` modules. Unauthenticated users are intentionally restricted and can only access the `POST /auth/login` and `POST /auth/register` endpoints to obtain a token.
+
+To enforce strict security, we require authentication for retrieving and mutating resources. For example, `POST /submissions` requires not only a valid JWT (enforced by `AuthGuard`), but utilizes a Role-Based Access Control list (enforced by `RolesGuard`) to ensure only users with `PARTICIPANT` role can submit code, and only users with `ORGANIZER` role can create Contests.
 </bloquote>
 </details>
 
