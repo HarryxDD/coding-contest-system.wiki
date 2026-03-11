@@ -52,17 +52,18 @@ A list of all resourcess. Each resource should include its URL, a short descript
 
 ---
 
-| Resource name | Resource url | Resource description | Supported Methods | Implemented |
-|:-------------------:|:------------:|:--------------------:|:--------------------:|:-----------:|
-| Auth | `/auth/login`, `/auth/register` | User authentication and JWT token generation | POST | Yes |
-| Users | `/users`, `/users/:id` | Managing user profiles and roles | GET, PATCH, DELETE | Yes |
-| Contests | `/contests`, `/contests/:id` | Creating and managing hackathon contests | GET, POST, PATCH, DELETE | Yes |
-| Teams | `/teams`, `/teams/:id` | Forming and managing teams within a contest | GET, POST, PATCH, DELETE | Yes |
-| Team Members | `/teams/:id/members`, `/teams/:id/members/:userId` | Adding and removing members from a team | GET, POST, DELETE | Yes |
-| Submissions | `/submissions`, `/submissions/:id` | Submitting a project to a contest | GET, POST, PATCH, DELETE | Yes |
-| Judge Assignments | `/judge-assignments`, `/judge-assignments/:id` | Assigning judges to specific contests | GET, POST, DELETE | Yes |
-| Judging Criteria | `/contests/:id/criteria`, `/contests/:id/criteria/:criteriaId` | Defining scoring criteria for a contest | GET, POST, PATCH, DELETE | Yes |
-| Scores | `/scores`, `/scores/:id` | Judges scoring submissions per criterion | GET, POST, PATCH, DELETE | Yes |
+| Resource name | Resource url | Resource description | Supported Methods | Implemented | Class |
+|:-------------------:|:------------:|:--------------------:|:--------------------:|:-----------:|:-----:|
+| Auth | `/auth/login`, `/auth/register` | User authentication and JWT token generation | POST | Yes | AuthController |
+| Users | `/users`, `/users/:id` | Managing user accounts, profiles, and roles | GET, POST, PATCH, DELETE | Yes | UsersController |
+| Contests | `/contests`, `/contests/:id` | Creating and managing hackathon contests | GET, POST, PATCH, DELETE | Yes | ContestsController |
+| Teams | `/teams`, `/teams/:id` | Creating and managing teams for contests | GET, POST, PATCH, DELETE | Yes | TeamsController |
+| Team Members | `/team-members`, `/team-members/:id` | Managing team membership records | GET, POST, DELETE | Yes | TeamMembersController |
+| Submissions | `/submissions`, `/submissions/:id` | Submitting and managing contest projects | GET, POST, PATCH, DELETE | Yes | SubmissionsController |
+| Judge Assignments | `/judge-assignments`, `/judge-assignments/:id`, `/judge-assignments/contest/:contestId`, `/judge-assignments/judge/:judgeId` | Assigning judges to contests and listing assignments | GET, POST, DELETE | Yes | JudgeAssignmentsController |
+| Judging Criteria | `/judging-criteria`, `/judging-criteria/:id`, `/judging-criteria/contest/:contestId` | Defining and managing scoring criteria for contests | GET, POST, PATCH, DELETE | Yes | JudgingCriteriaController |
+| Scores | `/scores`, `/scores/:id` | Judges scoring submissions for each criterion | GET, POST, PATCH, DELETE | Yes | ScoresController |
+
 
 ---
 
@@ -140,9 +141,9 @@ In this section it is your responsibility that your API handles requests correct
 
 We implemented functional and end-to-end testing using Jest and Supertest. Each test suite (`*.spec.ts`) boots a full NestJS application instance and sends real HTTP requests against the running server, then checks both the HTTP status codes and the JSON response bodies.
 
-The testing effort revealed a few real issues that we would not have caught otherwise. The most significant issues were related to authentication, authorization, and input validation. Early on, certain protected routes were returning `200 OK` even when no JWT was attached, because the guard was not applied at the right level. The E2E tests caught this immediately. We fixed it by enforcing `JwtAuthGuard` consistently at the controller level. We also caught a case where a `PARTICIPANT` could create a contest (which is an `ORGANIZER`-only action) because the `RolesGuard` compared role names in a case-sensitive way that did not match our enum values. This would have been a security issue in production.
+The testing effort revealed a few real issues that we would not have caught otherwise. The most significant issues were related to authentication, authorization, and input validation. Early on, certain protected routes were returning `200 OK` even when no JWT was attached, because the guard was not applied at the right level. The E2E tests caught these issues immediately. We fixed them by applying NestJS JWT authentication guards and role checks more consistently across the affected controllers. We also caught a case where a `PARTICIPANT` could create a contest (which is an `ORGANIZER`-only action) because the `RolesGuard` compared role names in a case-sensitive way that did not match our enum values. This would have been a security issue in production.
 
-Tests also helped us validate that invalid inputs are handled properly. Sending a malformed UUID as a path parameter (e.g., `/contests/not-a-uuid`) returns `400 Bad Request` thanks to `ParseUUIDPipe`, and submitting incomplete JSON bodies (missing required fields) correctly returns `400` with descriptive validation error messages from `class-validator`.
+Tests also helped us validate that invalid inputs are handled properly. On routes where `ParseUUIDPipe` is applied, malformed UUID path parameters return `400 Bad Request`. Incomplete JSON bodies also correctly return `400` with descriptive validation error messages from `class-validator`.
 
 Similar validation and authorization checks were applied across other modules. For teams, tests confirmed that attempting to join a full team returns `400 Bad Request`, and that a user cannot join the same team twice. For submissions, the unique constraint of one submission per team per contest was verified by attempting a second submission from the same team, which correctly returned `409 Conflict`. For scores, tests confirmed that a judge cannot submit a score exceeding the criterion's `max_score`, and that an unassigned judge attempting to score a submission receives `403 Forbidden`.
 
@@ -163,15 +164,15 @@ Explain briefly how your API meets REST principles. Focus specially in these thr
 
 ---
 
-The API follows REST constraints in its routing and method design. The three principles apply as follows:
+The API follows the main REST principles in a consistent way.
 
-**Addressability:** Every resource in the system has its own unique URI. Contest collections sit at `/contests`, and a single contest is always reachable at `/contests/:id`. The same pattern applies across all modules. For example, `/teams/:id/members` gives you the member list of a specific team, and `/submissions/:id` points to one specific submission. There are no ambiguous or overloaded endpoints.
+**Addressability:** Each resource is identified by a clear URI. For example, contests are available at `/contests`, a single contest is available at `/contests/:id`, teams at `/teams`, submissions at `/submissions`, and scores at `/scores/:id`. Some resources also provide filtered views through dedicated routes, such as `/judge-assignments/contest/:contestId` and `/judging-criteria/contest/:contestId`.
 
-**Uniform Interface:** HTTP methods are used strictly by their intended semantics. `GET` is always read-only and never causes side effects. `POST` creates new resources (e.g., `POST /teams` registers a new team). `PATCH` applies partial updates (e.g., `PATCH /contests/:id` lets an organizer change the deadline without touching other fields). `DELETE` removes the resource entirely. All responses come back as JSON, and list endpoints always return a consistent paginated shape using `InfinityPaginationResponseDto`.
+**Uniform Interface:** The API uses HTTP methods according to their intended purpose. `GET` is used to retrieve resources, `POST` to create them, `PATCH` to partially update them, and `DELETE` to remove them. For example, `POST /teams` creates a new team, `PATCH /users/:id` updates a user profile, and `DELETE /scores/:id` removes an existing score. Responses are returned as JSON, and list endpoints use a consistent paginated response structure.
 
-**Statelessness:** The server holds zero session state. Every request must carry all the information needed to process it. Authentication is handled through a self-contained JWT sent in the `Authorization: Bearer <token>` header. The server does not track sessions or store login state anywhere. If the token is missing or expired, the request fails immediately with `401 Unauthorized`.
+**Statelessness:** The server does not store session state between requests. Authentication is handled with JWT Bearer tokens, so each protected request must include its own `Authorization: Bearer <token>` header. If the token is missing or invalid, the request is rejected immediately.
 
-**Connectedness:** Related resources reference each other through IDs that map to real endpoints. A submission payload includes a `contestId` and `teamId`, so a client can follow up with `GET /contests/{contestId}` or `GET /teams/{teamId}` to fetch the parent resources. This makes it possible for clients to navigate related resources naturally.
+**Connectedness:** Resources are linked through identifiers. For example, a submission contains both `teamId` and `contestId`, and a score contains `submissionId`, `judgeId`, and `criteriaId`. This allows the client to fetch related resources through their own endpoints, such as `/teams/:id`, `/submissions/:id`, or `/judging-criteria/:id`.
 
 ---
 
@@ -200,9 +201,11 @@ Write a short rationale of how URL converters are used, including your thoughts 
 
 ---
 
-We use NestJS's built-in `ParseUUIDPipe` on every route that accepts an `:id` parameter. This includes `/users/:id`, `/contests/:id`, `/teams/:id`, `/submissions/:id`, `/scores/:id`, and `/judge-assignments/:id`. Since all primary keys are UUID v4 values, validating them at the pipe level ensures malformed IDs (like `/contests/abc123`) never reach the service or database layer. The pipe intercepts it and returns a `400 Bad Request` immediately.
+We use NestJS pipes and DTO validation to validate route and query parameters before they reach the service layer. In several controllers, UUID path parameters are validated with `ParseUUIDPipe`, for example in routes such as `/teams/:id`, `/team-members/:id`, and `/scores/:id`. This ensures malformed identifiers are rejected early with `400 Bad Request`.
 
-UUID validation is inexpensive and provides immediate feedback to the client. The only case where we chose not to apply a converter is on query string parameters like `?page=1&limit=10`. These parameters are handled by the DTO's `class-transformer` decorators (`@Type(() => Number)`) rather than a pipe, since they are optional and default values need to apply first.
+Not every route currently applies `ParseUUIDPipe` consistently. Some controllers still accept `:id` as a plain string and rely on later validation in the service or database layer. Even so, all primary keys in the system are UUIDs, and the intended design is that resource identifiers follow that format throughout the API.
+
+Query parameters such as `page`, `limit`, `filters`, and `sort` are handled through DTOs with `class-transformer` and `class-validator`. This is more suitable than using a pipe for each optional query field, because it allows default values and structured query parsing in one place.
 
 ---
 
@@ -221,7 +224,7 @@ Write a short description of your JSON schemas, including key decision making fo
 
 All incoming request bodies are validated through DTOs decorated with `class-validator` annotations. We enabled a global `ValidationPipe` with `{ whitelist: true }` so any extra fields in the request body are silently stripped before the data reaches the controller. This prevents clients from injecting unexpected fields that could affect business logic.
 
-Key decisions: `@IsEmail()` is used on registration to catch obviously invalid email formats early. `@IsUUID()` is applied to any field that references another resource (e.g., `contestId` in a team creation request), which ties into the same UUID-first approach as our URL converters. Enums like `SubmissionStatusEnum` and `RoleEnum` are validated with `@IsEnum()` so clients cannot pass arbitrary strings into those fields. Numeric fields like `score` use `@Min(0)` and the max is checked at the service layer against the criterion's `max_score`. Any payload that fails validation gets back a `400 Bad Request` with a `message` array that tells the client exactly which fields are wrong.
+Key decisions: `@IsEmail()` is used on registration to catch obviously invalid email formats early. `@IsUUID()` is applied to any field that references another resource (e.g., `contestId` in a team creation request), which follows the same pattern as our URL converters. Enums like `SubmissionStatusEnum` and `RoleEnum` are validated with `@IsEnum()` so clients cannot pass arbitrary strings into those fields. Numeric fields like `score` use `@Min(0)` and the max is checked at the service layer against the criterion's `max_score`. Any payload that fails validation returns a `400 Bad Request` with a `message` array listing which fields failed.
 
 ---
 
@@ -251,19 +254,19 @@ If the system were extended to a production environment, caching would be a natu
 :bookmark_tabs:&nbsp;&nbsp;<strong>Fill this section if you implemented authentication</strong>
 </summary>
 <bloquote>
-We implemented JWT (JSON Web Token) Bearer authentication using the `@nestjs/passport` and `@nestjs/jwt` modules. Unauthenticated users are intentionally restricted and can only access the `POST /auth/login` and `POST /auth/register` endpoints to obtain a token.
-
-To enforce strict security, we require authentication for retrieving and mutating resources. For example, `POST /submissions` requires not only a valid JWT (enforced by `AuthGuard`), but utilizes a Role-Based Access Control list (enforced by `RolesGuard`) to ensure only users with `PARTICIPANT` role can submit code, and only users with `ORGANIZER` role can create Contests.
+Explain your authentication scheme here. Describe the authentication requirements for each resource in your API, and your reasoning for the decisions. In addition, provide a plan for how API keys will be distributed, even if the distribution is not currently implemented.
 </bloquote>
 </details>
 
 ---
 
-We implemented JWT Bearer authentication using `@nestjs/passport` and `@nestjs/jwt`. The only publicly accessible endpoints are `POST /auth/login` and `POST /auth/register`. Every other route requires a valid JWT in the `Authorization: Bearer <token>` header.
+We implemented JWT Bearer authentication using `@nestjs/passport` and `@nestjs/jwt`. The public endpoints are `POST /auth/login` and `POST /auth/register`, which are used to obtain access to the system. Protected endpoints require a valid JWT in the `Authorization: Bearer <token>` header.
 
-Beyond authentication, we layered Role-Based Access Control using a custom `@Roles()` decorator and `RolesGuard`. The guard reads `req.user.role` from the decoded token and checks it against the roles allowed for that endpoint. For example, `POST /contests` is restricted to `ORGANIZER` and `ADMIN` roles. A `PARTICIPANT` hitting that endpoint receives `403 Forbidden` even with a valid token. Similarly, only an assigned judge (verified by checking `judge_assignments`) can submit scores for a submission.
+Authorization is handled with a role-based access control layer built around a custom `@Roles()` decorator and `RolesGuard`. This allows different actions to be restricted according to user role. For example, contest creation is limited to `ORGANIZER` and `ADMIN`, while score creation is limited to `JUDGE` and `ADMIN`.
 
-This two-layer approach keeps authentication and authorization responsibilities clearly separated.
+In addition to role checks at the controller level, some operations also enforce business-level authorization in the service layer. For example, creating a score requires not only the `JUDGE` role, but also a valid assignment between that judge and the contest. This combination of authentication, role checks, and service-level rules keeps the API secure and predictable.
+
+This project does not use API keys. Access is granted through JWT tokens returned by the login endpoint, so no separate API key distribution mechanism is needed.
 
 ---
 
