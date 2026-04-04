@@ -44,7 +44,7 @@ You can get a maximum of 20 points after completing this section. More detailed 
 </summary>
 
 <bloquote>
-A list of all resourcess. Each resource should include its URL, a short description and supported methods. You should mark also which is the name of the class implementing the resource (if you have implemented such resource) Consider that you do not need to implement every resource you initially planned. &nbsp; The minimum requirements are summarized in the <a href="https://lovelace.oulu.fi/ohjelmoitava-web/ohjelmoitava-web/pwp-project-work-assignment/#minimum-requirements-and-constraints">Minimum requirements section</a> from the Project work assignment. 
+A list of all resources. Each resource should include its URL, a short description and supported methods. You should mark also which is the name of the class implementing the resource (if you have implemented such resource) Consider that you do not need to implement every resource you initially planned. &nbsp; The minimum requirements are summarized in the <a href="https://lovelace.oulu.fi/ohjelmoitava-web/ohjelmoitava-web/pwp-project-work-assignment/#minimum-requirements-and-constraints">Minimum requirements section</a> from the Project work assignment. 
 
 </bloquote>
 
@@ -54,16 +54,17 @@ A list of all resourcess. Each resource should include its URL, a short descript
 
 | Resource name | Resource url | Resource description | Supported Methods | Implemented | Class |
 |:-------------------:|:------------:|:--------------------:|:--------------------:|:-----------:|:-----:|
-| Auth | `/auth/login`, `/auth/register` | User authentication and JWT token generation | POST | Yes | AuthController |
+| Auth | `/auth/login`, `/auth/register` | User authentication and token generation | POST | Yes | AuthController |
 | Users | `/users`, `/users/:id` | Managing user accounts, profiles, and roles | GET, POST, PATCH, DELETE | Yes | UsersController |
+| Personal Access Tokens | `/pat`, `/pat/:id` | Creating and revoking personal access tokens | GET, POST, DELETE | Yes | PersonalAccessTokensController |
 | Contests | `/contests`, `/contests/:id` | Creating and managing hackathon contests | GET, POST, PATCH, DELETE | Yes | ContestsController |
-| Teams | `/teams`, `/teams/:id` | Creating and managing teams for contests | GET, POST, PATCH, DELETE | Yes | TeamsController |
-| Team Members | `/team-members`, `/team-members/:id` | Managing team membership records | GET, POST, DELETE | Yes | TeamMembersController |
-| Submissions | `/submissions`, `/submissions/:id` | Submitting and managing contest projects | GET, POST, PATCH, DELETE | Yes | SubmissionsController |
-| Judge Assignments | `/judge-assignments`, `/judge-assignments/:id`, `/judge-assignments/contest/:contestId`, `/judge-assignments/judge/:judgeId` | Assigning judges to contests and listing assignments | GET, POST, DELETE | Yes | JudgeAssignmentsController |
-| Judging Criteria | `/judging-criteria`, `/judging-criteria/:id`, `/judging-criteria/contest/:contestId` | Defining and managing scoring criteria for contests | GET, POST, PATCH, DELETE | Yes | JudgingCriteriaController |
-| Scores | `/scores`, `/scores/:id` | Judges scoring submissions for each criterion | GET, POST, PATCH, DELETE | Yes | ScoresController |
-
+| Contest Teams | `/contests/:id/teams` | Listing teams registered in a contest | GET | Yes | ContestsController |
+| Teams | `/teams`, `/teams/:id` | Creating and managing teams | GET, POST, PATCH, DELETE | Yes | TeamsController |
+| Team Members | `/teams/:id/members`, `/teams/:id/members/:memberId` | Managing team membership | GET, POST, DELETE | Yes | TeamMembersController |
+| Judging Criteria | `/contests/:id/criteria`, `/contests/:id/criteria/:criteriaId` | Defining and managing scoring criteria for a contest | GET, POST, PATCH, DELETE | Yes | JudgingCriteriaController |
+| Judge Assignments | `/contests/:id/judge-assignments`, `/contests/:id/judge-assignments/:assignmentId`, `/contests/:id/judge-assignments/judge/:judgeId` | Assigning judges to contests and listing assignments | GET, POST, DELETE | Yes | JudgeAssignmentsController |
+| Submissions | `/contests/:id/submissions`, `/contests/:id/submissions/:submissionId` | Submitting and managing contest projects | GET, POST, PATCH, DELETE | Yes | SubmissionsController |
+| Scores | `/submissions/:id/scores`, `/submissions/:id/scores/:scoreId` | Judges scoring submissions per criterion | GET, POST, PATCH, DELETE | Yes | ScoresController |
 
 ---
 
@@ -166,13 +167,13 @@ Explain briefly how your API meets REST principles. Focus specially in these thr
 
 The API follows the main REST principles in a consistent way.
 
-**Addressability:** Each resource is identified by a clear URI. For example, contests are available at `/contests`, a single contest is available at `/contests/:id`, teams at `/teams`, submissions at `/submissions`, and scores at `/scores/:id`. Some resources also provide filtered views through dedicated routes, such as `/judge-assignments/contest/:contestId` and `/judging-criteria/contest/:contestId`.
+**Addressability:** Resources are organized in a clear hierarchy that reflects how they relate to each other. Contests sit at `/contests/:id`. Everything that belongs to a contest lives under it: criteria at `/contests/:id/criteria`, judge assignments at `/contests/:id/judge-assignments`, and submissions at `/contests/:id/submissions`. Scores belong to a submission, so they sit at `/submissions/:id/scores`. Teams are independent entities at `/teams/:id`, but their members live under them at `/teams/:id/members`. There are no ambiguous or overloaded endpoints.
 
-**Uniform Interface:** The API uses HTTP methods according to their intended purpose. `GET` is used to retrieve resources, `POST` to create them, `PATCH` to partially update them, and `DELETE` to remove them. For example, `POST /teams` creates a new team, `PATCH /users/:id` updates a user profile, and `DELETE /scores/:id` removes an existing score. Responses are returned as JSON, and list endpoints use a consistent paginated response structure.
+**Uniform Interface:** The API uses HTTP methods according to their intended purpose. `GET` is used to retrieve resources, `POST` to create them, `PATCH` to partially update them, and `DELETE` to remove them. For example, `POST /teams` creates a new team, `PATCH /contests/:id` updates contest details, and `DELETE /submissions/:submissionId/scores/:scoreId` removes a score. Responses are returned as JSON, and list endpoints use a consistent paginated response structure.
 
-**Statelessness:** The server does not store session state between requests. Authentication is handled with JWT Bearer tokens, so each protected request must include its own `Authorization: Bearer <token>` header. If the token is missing or invalid, the request is rejected immediately.
+**Statelessness:** The server does not store session state between requests. Authentication is handled with JWT Bearer tokens or Personal Access Tokens, so each protected request must include its own `Authorization: Bearer <token>` header. If the token is missing or invalid, the request is rejected immediately.
 
-**Connectedness:** Resources are linked through identifiers. For example, a submission contains both `teamId` and `contestId`, and a score contains `submissionId`, `judgeId`, and `criteriaId`. This allows the client to fetch related resources through their own endpoints, such as `/teams/:id`, `/submissions/:id`, or `/judging-criteria/:id`.
+**Connectedness:** Resources are linked through identifiers returned in every response payload. A concrete example of this chain: a client starts at `GET /contests` and receives a list of contests, each with an `id`. Following one contest to `GET /contests/{contestId}/submissions` returns all submissions for that contest, each carrying a `teamId` and its own `id`. The client can then fetch scores for a specific submission at `GET /submissions/{submissionId}/scores`, where each score includes a `criteriaId` pointing to `GET /contests/{contestId}/criteria/{criteriaId}` and a `judgeId` pointing to `GET /users/{judgeId}`. This means a client receiving any resource in the system has enough information in the response payload to navigate to every related resource, purely by following the IDs through the documented URL hierarchy.
 
 ---
 
@@ -241,9 +242,15 @@ Explain your caching decisions here. Include an explanation for every GET method
 
 ---
 
-Caching was not implemented in this version of the API. All `GET` requests query the database directly. For the current scope of the course project, the dataset size and expected traffic volume do not justify introducing caching complexity.
+We implemented server-side caching on the contest list endpoint using NestJS's built-in `CacheModule` with an in-memory store.
 
-If the system were extended to a production environment, caching would be a natural optimization step. The most suitable candidates would be `GET /contests` and `GET /contests/:id`, since these endpoints are read-heavy and change infrequently. A short time-to-live cache of 30 to 60 seconds using NestJS’s built-in `CacheInterceptor` with a Redis store would reduce database load under higher traffic conditions.
+`GET /contests` is cached for 60 seconds. This endpoint is the most read-heavy in the system since participants, judges, and organizers all browse contests frequently. The TTL of 60 seconds keeps the data reasonably fresh while reducing repeated database queries during peak usage.
+
+`GET /contests/:id` is not cached. A specific contest may have its deadline, status, or details updated by the organizer at any point, and returning stale data to a participant (for example, a wrong submission deadline) is a real problem. The query cost of fetching a single row by primary key is low enough that caching is not justified here.
+
+All other `GET` endpoints are not cached. Resources like team members, submissions, and scores change frequently enough that the consistency risk outweighs any performance benefit at this scale.
+
+Cache invalidation is not manually implemented. The in-memory cache expires automatically after the TTL. If a contest is updated within the 60-second window, clients may receive slightly stale data from the list endpoint until the cache expires naturally.
 
 ---
 
@@ -260,13 +267,15 @@ Explain your authentication scheme here. Describe the authentication requirement
 
 ---
 
-We implemented JWT Bearer authentication using `@nestjs/passport` and `@nestjs/jwt`. The public endpoints are `POST /auth/login` and `POST /auth/register`, which are used to obtain access to the system. Protected endpoints require a valid JWT in the `Authorization: Bearer <token>` header.
+We implemented a two-layer authentication system supporting both JWT Bearer tokens and Personal Access Tokens (PATs).
 
-Authorization is handled with a role-based access control layer built around a custom `@Roles()` decorator and `RolesGuard`. This allows different actions to be restricted according to user role. For example, contest creation is limited to `ORGANIZER` and `ADMIN`, while score creation is limited to `JUDGE` and `ADMIN`.
+The public endpoints are `POST /auth/login` and `POST /auth/register`. Login returns a short-lived JWT containing the user's `id`, `role`, and `permissions`. Every protected endpoint validates this token using `JwtOrPatAuthGuard`, which accepts either a JWT or a PAT in the `Authorization: Bearer <token>` header.
 
-In addition to role checks at the controller level, some operations also enforce business-level authorization in the service layer. For example, creating a score requires not only the `JUDGE` role, but also a valid assignment between that judge and the contest. This combination of authentication, role checks, and service-level rules keeps the API secure and predictable.
+Personal Access Tokens are a separate authentication mechanism available at `POST /pat`. A user can create a PAT with a specific set of permissions scoped to their role. For example, an ORGANIZER can create a token with only `contest:read` and `team:read` permissions and share it with a third-party tool. Whoever holds that token gets exactly those permissions, regardless of who makes the request. This is the key difference from JWT — the token carries the access, not the identity. PATs can be listed at `GET /pat` and revoked at `DELETE /pat/:id`.
 
-This project does not use API keys. Access is granted through JWT tokens returned by the login endpoint, so no separate API key distribution mechanism is needed.
+Authorization is enforced at two levels. At the controller level, `RolesGuard` checks the role from the token against the allowed roles for that route. At the service level, additional business rules apply — for example, only an assigned judge can submit scores, and only a team member can create a submission for their team.
+
+This project does not use API keys. Access is granted through JWT tokens or PATs issued through the login and PAT endpoints, so no separate API key distribution mechanism is needed.
 
 ---
 
@@ -279,9 +288,10 @@ We utilized AI tools primarily to help us understand framework-related errors en
 
 | **Task** | **Student** | **Estimated time** |
 |:------:|:----------:|:----------------:|
-| Authentication and Contests modules implementation with corresponding E2E tests | Vu Truong | 8h |
-| Teams module, Team Members module, and corresponding E2E tests | Mubeen Khan | 8h |
-| Submissions module, Scores module, and corresponding E2E tests | Eshmam Rayed | 8h |
-| Judge Assignments module, Judging Criteria module, and corresponding E2E tests | Muhammad Abdur Rehman | 8h |
+| Authentication, PAT system, and Contests modules with E2E tests | Vu Truong | 16h |
+| Teams module, Team Members module, URL hierarchy refactor, and E2E tests | Mubeen Khan | 14h |
+| Submissions module, Scores module, and E2E tests | Eshmam Rayed | 10h |
+| Judge Assignments module, Judging Criteria module, and E2E tests | Muhammad Abdur Rehman | 12h |
+| Code documentation (JSDoc) across all modules | Mubeen Khan | 3h |
 | Implementation documentation writing | All members | 6h |
-| Final documentation review and proofreading | Vu Truong, Mubeen Khan, Eshmam Rayed | 1h |
+| Final documentation review and proofreading | Vu Truong, Mubeen Khan, Eshmam Rayed | 2h |
