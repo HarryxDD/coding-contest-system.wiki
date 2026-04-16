@@ -61,7 +61,9 @@ Include a state diagram of your application, with all the application states. Ea
 
 ---
 
-:pencil2: *Draw here your state machine diagram*
+![Application State Diagram](uploads/state_diagram.png)
+
+*Figure 1: Application state diagram showing all resource states and HTTP transitions*
 
 ---
 ## Hypermedia implementation 
@@ -121,7 +123,10 @@ In this section it is your responsibility that your API handles requests correct
 </details>
 
 ---
-:pencil2: *Most important part of this section is completing the implementation. Write down here a short reflection on which are the main errors you have solved thanks to the functional tests.*
+
+We implemented functional and end-to-end testing using Jest and Supertest. Each test suite boots a full NestJS application instance and sends real HTTP requests against the running server, checking both HTTP status codes and JSON response bodies.
+
+The most significant issues caught during testing were related to authentication guards not being applied consistently, a case-sensitive role comparison bug in `RolesGuard`, and missing validation on UUID path parameters. Adding hypermedia links to submission responses was also verified through tests to confirm the `links` object is present and correctly structured in every submission response.
 
 ---
 ## Justification on Hypermedia Implementation
@@ -138,8 +143,18 @@ Declare your chosen mediatype, and provide your reasoning for choosing that medi
 
 ---
 
-:pencil2: <em>Write your text here </em>
+Our API uses `application/json` as the media type for all responses. We chose standard JSON over a dedicated hypermedia format like HAL or JSON:API because the project scope and course requirements did not require a full hypermedia type, and plain JSON with embedded links is sufficient to demonstrate connectedness at this level.
 
+Hypermedia links are currently implemented in the submission resource. Every submission response includes a `links` object with the following relations:
+
+- `self`: points to the submission itself at `/contests/{contestId}/submissions/{id}`
+- `team`: points to the team that made the submission at `/teams/{teamId}`
+- `contest`: points to the parent contest at `/contests/{contestId}`
+- `scores`: points to the scores for this submission at `/submissions/{id}/scores`
+
+We used custom link relation names (`self`, `team`, `contest`, `scores`) because the IANA standard link relations do not cover domain-specific relations like navigating from a submission to its associated contest or scores endpoint. The `self` relation is IANA standard. The others (`team`, `contest`, `scores`) are custom relations defined within our API's namespace since no suitable IANA equivalent exists for these specific resource navigations.
+
+Connectedness is achieved through the hierarchical URL structure combined with the `links` object in submission responses. A client starting at `GET /contests` can navigate to a single contest, then to its submissions, and from each submission follow the `scores` link to retrieve all scores, or follow the `team` link to retrieve team details. The full navigation chain is possible purely by following IDs and links returned in response payloads.
 
 ---
 
@@ -176,16 +191,53 @@ For all resources you must cover:
 
 ---
 
+The API is documented using Swagger UI, available at the following URL:
 
-:pencil2: <em>Put the link to your API documentation here</em>
+[Coding Contest System API Documentation](http://86.50.21.210/docs)
 
+All endpoints are listed with supported HTTP methods, request body schemas, response body examples, and error codes. Authentication can be tested directly from the Swagger UI using a JWT token from `POST /auth/login` or a Personal Access Token from `POST /pat`.
+
+---
+
+
+## Deployment Tools
+
+**Docker** — used to package the API, web server, and database into separate containers, ensuring the application runs consistently across different environments.
+
+**Docker Compose** — orchestrates all containers and links them together. The `restart: always` policy on each service acts as the monitoring and control mechanism, automatically restarting any container that crashes without requiring a separate supervisor tool.
+
+**Monitor and Control System** — Docker Engine serves as the process monitor. The `restart: always` flag is applied to the API, NGINX, and PostgreSQL containers in `docker-compose.yaml`. If any service crashes or the VM reboots, Docker automatically brings it back up without manual intervention.
+
+**NGINX** — acts as the web server and reverse proxy. It receives all public HTTP traffic on port 80 and forwards requests to the NestJS application container running internally on port 3000.
+
+**NestJS and Node.js** — Node.js is the application server runtime. NestJS is the framework used to build the API endpoints, handle routing, and implement business logic.
+
+**PostgreSQL** — relational database used to store all application data including users, contests, teams, submissions, and scores.
+
+**CSC cPouta** — the cloud infrastructure provider. A virtual machine running Ubuntu was provisioned through CSC's cPouta service, giving the API a public IP address accessible at `http://86.50.21.210`.
+
+---
+
+## Architecture Diagram
+
+![Architecture Diagram](uploads/architecture_diagram.png)
+
+The diagram shows the deployment architecture on CSC cPouta. Public HTTP requests enter through NGINX on port 80, which forwards them to the NestJS API container on port 3000. The API connects to the PostgreSQL container on port 5432. All three services run inside Docker containers managed by Docker Compose on a single Ubuntu VM.
+
+---
+## Use of AI Tools
+
+- Used AI to help understand framework-related concepts such as how to structure a proper state diagram and what link relations mean in a REST context
+- Used AI for language refinement and formatting when writing documentation
+- Used AI to detect grammar and phrasing issues in English content
+- All implementation decisions, business logic, and architectural choices were made by the team
 
 ---
 
 ## Resources allocation
 |**Task** | **Student**|**Estimated time**|
 |:------: |:----------:|:----------------:|
-|||| 
-|||| 
-|||| 
-|||| 
+| Cloud deployment, NGINX setup, Docker configuration | Vu Truong | 3h |
+| Docker Compose production config, state diagram, deployment documentation | Mubeen Khan | 4h |
+| Swagger documentation, response examples and error codes | Eshmam Rayed | 4h |
+| Wiki documentation, tools description | Muhammad Abdur Rehman | 3h |
