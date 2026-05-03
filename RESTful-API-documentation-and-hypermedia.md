@@ -202,19 +202,19 @@ All endpoints are listed with supported HTTP methods, request body schemas, resp
 
 ## Deployment Tools
 
-**Docker** — used to package the API, web server, and database into separate containers, ensuring the application runs consistently across different environments.
+**Docker** : used to package the API, web server, and database into separate containers, ensuring the application runs consistently across different environments.
 
-**Docker Compose** — orchestrates all containers and links them together. The `restart: always` policy on each service acts as the monitoring and control mechanism, automatically restarting any container that crashes without requiring a separate supervisor tool.
+**Docker Compose** : orchestrates all containers and links them together. The `restart: always` policy on each service acts as the monitoring and control mechanism, automatically restarting any container that crashes without requiring a separate supervisor tool.
 
-**Monitor and Control System** — Docker Engine serves as the process monitor. The `restart: always` flag is applied to the API, NGINX, and PostgreSQL containers in `docker-compose.yaml`. If any service crashes or the VM reboots, Docker automatically brings it back up without manual intervention.
+**Monitor and Control System** : Docker Engine serves as the process monitor. The `restart: always` flag is applied to the API, NGINX, and PostgreSQL containers in `docker-compose.yaml`. If any service crashes or the VM reboots, Docker automatically brings it back up without manual intervention.
 
-**NGINX** — acts as the web server and reverse proxy. It receives all public HTTP traffic on port 80 and forwards requests to the NestJS application container running internally on port 3000.
+**NGINX** : acts as the web server and reverse proxy. It receives all public HTTP traffic on port 80 and forwards requests to the NestJS application container running internally on port 3000.
 
-**NestJS and Node.js** — Node.js is the application server runtime. NestJS is the framework used to build the API endpoints, handle routing, and implement business logic.
+**NestJS and Node.js** : Node.js is the application server runtime. NestJS is the framework used to build the API endpoints, handle routing, and implement business logic.
 
-**PostgreSQL** — relational database used to store all application data including users, contests, teams, submissions, and scores.
+**PostgreSQL** : relational database used to store all application data including users, contests, teams, submissions, and scores.
 
-**CSC cPouta** — the cloud infrastructure provider. A virtual machine running Ubuntu was provisioned through CSC's cPouta service, giving the API a public IP address accessible at `http://86.50.21.210`.
+**CSC cPouta** : the cloud infrastructure provider. A virtual machine running Ubuntu was provisioned through CSC's cPouta service, giving the API a public IP address accessible at `http://86.50.21.210`.
 
 ---
 
