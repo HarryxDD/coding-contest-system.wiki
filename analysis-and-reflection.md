@@ -50,6 +50,8 @@ Caching could be extended to more endpoints like judging criteria and judge assi
 
 I would use MongoDB instead of PostgreSQL if starting over. The relational schema felt heavier than needed for this project and I am more comfortable with a document model. I would also spend more time on database design before writing any code since we had to revise some decisions mid-project which slowed things down.
 
+The biggest thing I took away was understanding how hexagonal architecture actually works in practice. Reading about it is one thing but implementing it across 9 modules made it click in a way that theory alone never would have.
+
 ## Comments about the project
 
 Database design was the hardest part. Getting the relationships right between all the entities took a few iterations and some early decisions needed to be reworked. Once the architecture was solid, adding new endpoints in NestJS was straightforward since the pattern is consistent across modules.
@@ -57,6 +59,8 @@ Database design was the hardest part. Getting the relationships right between al
 ## Comments about the course
 
 Good practical course that covers the full backend development cycle. The feedback from the teaching staff during meetings was particularly useful. Instead of just pointing out problems, the questions raised made us think about why we made certain choices, which genuinely improved our understanding of REST principles.
+
+---
 
 # Vu Truong
 
@@ -77,10 +81,6 @@ The project was definitely challenging, but I believe that we delivered a solid 
 
 ## Comments about the course
 The teamwork was excellent, and the feedback from our lecturer during meetings was incredibly helpful. I really liked the course structure. It covered the entire backend development cycle and gave us a solid foundation in designing and implementing RESTful APIs. I learned a massive amount, and I believe this is a great course for CSE students to learn how to work professionally while building strong technical skills.
-
----
-
-
 
 ---
 
