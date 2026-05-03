@@ -107,7 +107,20 @@ The course was a good complement to my research background. It gave me exposure 
 # Muhammad Abdur Rehman
 
 ## Future Work
-The system can be improved by integrating OAuth2/OpenID Connect and introducing fine-grained token scopes for stronger security. Expanding caching to stable endpoints with selective invalidation would enhance performance. Extending HATEOAS across more resources and adding WebSocket-based real-time updates would improve usability. Production readiness can be strengthened through optimized Docker builds, health checks, secure secrets management, and CI/CD pipelines.
+
+The system can be improved by integrating OAuth2/OpenID Connect and introducing fine-grained token scopes for stronger security. Expanding caching to stable endpoints with selective invalidation would enhance performance. Production readiness can be strengthened through optimized Docker builds, health checks, secure secrets management, and CI/CD pipelines.
+
+## Lessons Learnt
+
+Hexagonal architecture was completely new to me, but I learned how it separates business logic from other parts of the system, making the code easier to manage and extend. I also gained practical knowledge of Personal Access Tokens, which helped me understand API security beyond just using JWT.
+
+## Comments about the project
+
+Understanding entity relationships and TypeORM behavior was challenging in the beginning. Once I got familiar with the patterns, development became much faster. The most satisfying part was building the scores module, especially getting judge validation and score limits working correctly.
+
+## Comments about the course
+
+This course had a good mix of theory and practical work, helping us understand real-world API development. Writing Swagger docs during development was very useful and realistic. Feedback focused on design decisions, which improved our thinking and understanding. Teamwork also helped us learn version control and maintain consistent code.
 
 ## Resources allocation
 |**Task** | **Student**|**Estimated time**|
@@ -115,4 +128,4 @@ The system can be improved by integrating OAuth2/OpenID Connect and introducing 
 | Personal reflection, future work, and course feedback | Mubeen Khan 			| 2h |
 | Personal reflection, future work, and course feedback | Vu Truong 			| 2h |
 | Personal reflection, future work, and course feedback | Eshmam Rayed 			| 2h |
-| Personal reflection, future work, and course feedback | Muhammad Abdur Rehman | 2h |
+| Personal reflection, future work, and course feedback | Muhammad Abdur Rehman         | 2h |
