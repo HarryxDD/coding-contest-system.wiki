@@ -58,6 +58,26 @@ Database design was the hardest part. Getting the relationships right between al
 
 Good practical course that covers the full backend development cycle. The feedback from the teaching staff during meetings was particularly useful. Instead of just pointing out problems, the questions raised made us think about why we made certain choices, which genuinely improved our understanding of REST principles.
 
+# Vu Truong
+
+## Future Work
+For future work, I would focus on the deployment side by adding HTTPS and setting up CI/CD for smoother updates. A logging mechanism to track API health is also something we really need. Besides that, I would improve authentication by adding third-party login options. That would make the API much easier to integrate with other tools, so it could be used for various university contests.
+
+## Lessons Learnt
+My biggest takeaway was learning about Hexagonal Architecture. It is a fantastic pattern for keeping applications loosely coupled, which is incredibly useful for enterprise software. It also gives us the flexibility to swap databases easily, like moving to MongoDB as Mubeen suggested.
+
+Another huge lesson was working with Personal Access Tokens. I had only ever used JWT for authentication before. Lecturer Ivan pointed us toward PATs, and it gave me a totally new perspective on how enterprise applications and third-party integrations handle security.
+
+Deploying to the cloud was another great learning moment. Our team worked together to figure out how to deploy the application to CSC cPouta using an instance with a public IP.
+
+Finally, writing the documentation was helpful. It looks professional, and honestly, writing it made us understand our own project much better. Furthermore, anyone joining the team later can easily read it and dive right into the work.
+
+## Comments about the project
+The project was definitely challenging, but I believe that we delivered a solid product. The hardest part for me was the Personal Access Tokens, simply because I had never used them before and had to build my knowledge from scratch. In the end, we feel the project is very polished. It is one of the most complete products I have ever built.
+
+## Comments about the course
+The teamwork was excellent, and the feedback from our lecturer during meetings was incredibly helpful. I really liked the course structure. It covered the entire backend development cycle and gave us a solid foundation in designing and implementing RESTful APIs. I learned a massive amount, and I believe this is a great course for CSE students to learn how to work professionally while building strong technical skills.
+
 ---
 
 

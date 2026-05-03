@@ -260,7 +260,7 @@ The database implementation is fully completed in the project repository.
 The following items are provided as required:
 
 - **ORM models and relations**  
-  All database tables are implemented using TypeORM entities. The models define column types, constraints, primary keys, foreign keys, and relationships exactly as described in the database design section.
+  All database tables are implemented using TypeORM entities. The models define column types, constraints, primary keys, foreign keys, and relationships exactly as described in the database design section. Here we implemented Hexagonal Architecture which helps us to achive loose coupling between the application and database and also makes it easier to test the application. In the future, if we decide to switch to another database system, we can do it with minimal changes to the application code.
 
 - **Database schema generation**  
   The database schema is generated using TypeORM migrations. Migration files are included in the repository and can be executed to recreate the full database structure from scratch.
