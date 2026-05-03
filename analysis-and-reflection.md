@@ -38,90 +38,36 @@ You can get a maximum of 5 points after completing the Analysis and Reflection s
 
 # Analysis and reflection
 
+---
+
+# Mubeen Khan
+
 ## Future Work
-<details>
-<summary>
-:bookmark_tabs:&nbsp;&nbsp;<strong>Content that must be included in the section</strong>
-</summary>
 
-<bloquote>
-Explain how you would improve your RESTful API and your client application. Try to develop the ideas, and explain why each improvement is needed
+Caching could be extended to more endpoints like judging criteria and judge assignments since they change rarely. Hypermedia links could also be added to every resource response, not just submissions. A notification system would be a useful addition too, something simple like alerting team members when their submission gets scored.
 
-</bloquote>
+## Lessons Learnt
 
-</details>
-
----
-
-
-
-:pencil2: *Write here your text*
-
----
-
-## Lessons learnt
-<details>
-<summary>
-:bookmark_tabs:&nbsp;&nbsp;<strong>Content that must be included in the section</strong>
-</summary>
-
-<bloquote>
-Discuss in this section the things that you would have done differently if you started the project after this course ends.
-
-</bloquote>
-
-</details>
-
----
-
-
-:pencil2: *Write here your text*
----
-
-
+I would use MongoDB instead of PostgreSQL if starting over. The relational schema felt heavier than needed for this project and I am more comfortable with a document model. I would also spend more time on database design before writing any code since we had to revise some decisions mid-project which slowed things down.
 
 ## Comments about the project
-<details>
-<summary>
-:bookmark_tabs:&nbsp;&nbsp;<strong>Content that must be included in the section</strong>
-</summary>
 
-<bloquote>
-Comment where you encountered the main difficulties while doing your project work. Discuss about the easiest/most difficult parts of the project. Provide convincing statements.
-
-</bloquote>
-
-</details>
-
----
-
-:pencil2: *Write here your text*
-
----
+Database design was the hardest part. Getting the relationships right between all the entities took a few iterations and some early decisions needed to be reworked. Once the architecture was solid, adding new endpoints in NestJS was straightforward since the pattern is consistent across modules.
 
 ## Comments about the course
-<details>
-<summary>
-:bookmark_tabs:&nbsp;&nbsp;<strong>Content that must be included in the section</strong>
-</summary>
 
-<bloquote>
-Make sincere comments about the course. How this course could be improved? What should be changed? What should not be changed?
-
-
-</bloquote>
-
-</details>
+Good practical course that covers the full backend development cycle. The feedback from the teaching staff during meetings was particularly useful. Instead of just pointing out problems, the questions raised made us think about why we made certain choices, which genuinely improved our understanding of REST principles.
 
 ---
 
-:pencil2: *Write here your text*
+
+
 ---
 
 ## Resources allocation
 |**Task** | **Student**|**Estimated time**|
 |:------: |:----------:|:----------------:|
-|||| 
+| Analysis, reflection and feedback | Mubeen Khan | 2h |
 |||| 
 |||| 
 |||| 
