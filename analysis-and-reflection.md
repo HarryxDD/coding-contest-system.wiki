@@ -107,6 +107,7 @@ The course was a good complement to my research background. It gave me exposure 
 # Muhammad Abdur Rehman
 
 ## Future Work
+The system can be improved by integrating OAuth2/OpenID Connect and introducing fine-grained token scopes for stronger security. Expanding caching to stable endpoints with selective invalidation would enhance performance. Extending HATEOAS across more resources and adding WebSocket-based real-time updates would improve usability. Production readiness can be strengthened through optimized Docker builds, health checks, secure secrets management, and CI/CD pipelines.
 
 ## Resources allocation
 |**Task** | **Student**|**Estimated time**|
