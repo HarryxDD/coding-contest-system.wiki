@@ -84,11 +84,30 @@ The teamwork was excellent, and the feedback from our lecturer during meetings w
 
 ---
 
+# Eshmam Rayed
+
+## Future Work
+
+WebSocket support would be a valuable addition so clients can receive real-time score updates instead of polling the API repeatedly. More focused unit tests at the service layer would also strengthen the test suite alongside the existing E2E tests. On the infrastructure side, adding HTTPS and a proper CI/CD pipeline would make deployments cleaner and more reliable.
+
+## Lessons Learnt
+
+My background is mostly in deep learning and Python research, so this project pushed me into unfamiliar territory. TypeScript, NestJS, and even drawing state diagrams were all new to me coming in. What surprised me most was how much structure a well-designed backend needs compared to research code. Hexagonal architecture in particular was a concept I had never worked with before, and seeing how it separates business logic from infrastructure across all the modules made a lot of sense once I understood it. I also learned how Personal Access Tokens work in practice, which gave me a new perspective on API security beyond just JWT.
+
+## Comments about the project
+
+The learning curve at the start was steep since I was picking up a new language and framework while also trying to contribute meaningfully to the project. The entity relationships and how TypeORM handles them were particularly tricky early on. Once the patterns became familiar though, things moved much faster. The part I found most satisfying was seeing the scores module come together with proper judge assignment validation and max score checks all working correctly.
+
+## Comments about the course
+
+The course was a good complement to my research background. It gave me exposure to the kind of structured, production-oriented development that is quite different from academic code. The feedback during sessions was honest and specific, which I appreciated. It raised questions that made us defend our design decisions rather than just accepting them, and that kind of critical thinking is useful regardless of what kind of software you are building.
+
+---
+
 ## Resources allocation
 |**Task** | **Student**|**Estimated time**|
 |:------: |:----------:|:----------------:|
-| Analysis, reflection and feedback | Mubeen Khan | 2h |
-|||| 
-|||| 
-|||| 
-|||| 
+| Personal reflection, future work, and course feedback | Mubeen Khan 			| 2h |
+| Personal reflection, future work, and course feedback | Vu Truong 			| 2h |
+| Personal reflection, future work, and course feedback | Eshmam Rayed 			| 2h |
+| Personal reflection, future work, and course feedback | Muhammad Abdur Rehman | 2h |
