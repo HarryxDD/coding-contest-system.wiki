@@ -60,6 +60,33 @@ You must provide a description of the application. You must clarify which are th
 
 ---
 :pencil2: *Write here your application description*
+## Application Overview
+
+**Contest Results Watcher** is a real-time terminal-based monitoring client for the Coding Contest System API. It enables contest organizers and participants to watch live leaderboard updates as submissions are judged.
+
+### Key Purpose
+- Monitor contest progress in real-time with automatic polling (every N seconds)
+- View team rankings and score changes as they happen
+- Drill down into individual team submissions to review details and scores
+- Interactive team selection with **keyboard navigation**
+
+### Why This Client
+The terminal UI approach provides:
+- **Accessibility**: Works over SSH/remote connections, no browser needed
+- **Developer-friendly**: Natural for DevOps/scoring administrators (Vim-style keybindings)
+- **Educational value**: Demonstrates state management, API pagination patterns, TUI frameworks
+
+### API Resources Used
+
+| Resource | Method | Endpoint | Purpose |
+|---|---|---|---|
+| Submissions | GET | `/contests/{contestId}/submissions` | Fetch all submissions in a contest (paginated) |
+| Submission Detail | GET | `/contests/{contestId}/submissions/{id}` | Get single submission with metadata |
+| Scores | GET | `/submissions/{submissionId}/scores` | Get all scores (test case judgings) for a submission |
+| Teams | GET | `/teams/{teamId}` | Resolve team name from ID |
+| Contests | GET | `/contests` | List available contests |
+
+**Authentication**: All requests use `Authorization: Bearer <JWT_TOKEN or PAT>` header provided via CLI args or environment variables.
 
 ---
 
@@ -81,7 +108,20 @@ Provide a use case diagram of your application. For each case, specify which is 
 
 
 :pencil2: *Draw your diagram here including a discussion of use cases*
-
+## Use Case Diagram & API Resource Mapping
+ 
+![Use Case Diagram](uploads/client-cli-usecase-diagram.png)
+ 
+### Use Case Details
+ 
+| Use Case | Actor | API Resources | Description |
+|----------|-------|---------------|-------------|
+| **UC1: Authenticate** | User | Auth endpoint (JWT / PAT) | User provides credentials to obtain a token for subsequent API calls |
+| **UC2: Select contest** | User | `GET /contests` | Fetches the list of available contests so the user can choose one to monitor |
+| **UC3: Monitor live leaderboard** | User | `GET /contests/{id}/submissions`, `GET /teams/{id}` | Application auto-polls submissions every N seconds, aggregates scores by team, displays a ranked leaderboard, and highlights rank/score changes with visual indicators |
+| **UC4: Review team submissions** | User | `GET /contests/{id}/submissions/{id}` | User navigates the leaderboard with j/k keys and presses Enter to drill into a selected team's individual submissions |
+| **UC5: View submission scores** *(«include» of UC4)* | User | `GET /submissions/{id}/scores` | Automatically triggered when reviewing a submission — fetches per-test-case pass/fail detail for the selected submission |
+ 
 ---
 
 
@@ -102,6 +142,68 @@ Draw a diagram of the client layout. Students can use any software they want to 
 ---
 
 :pencil2: *Add your diagrams here*
+## Terminal Screen Layouts
+
+### **Screen 1: Login**
+
+![Main Menu](uploads/cli-screenshots/auth.png)
+
+Initial entry screen where the users have to login using their pre-created accounts.
+
+---
+### **Screen 2: Main Menu**
+
+![Main Menu](uploads/cli-screenshots/mainmenu.png)
+
+The screen where the user chose their prefer action (browsing the contest, manage their personal access token, logout, or quit the client cli).
+
+---
+
+### **Screen 3: Contest List**
+
+![Contest List](uploads/cli-screenshots/contestlist.png)
+
+Displays available contests retrieved from the API; user selects a contest to monitor.
+
+---
+
+### **Screen 4: Contest Detail**
+
+![Contest Detail](uploads/cli-screenshots/contestdetail.png)
+
+Shows contest metadata (name, id, description, status, etc) and an option for watch the live leaderboard of the contest.
+
+---
+
+### **Screen 5: Live Leaderboard**
+
+![Live Leaderboard](uploads/cli-screenshots/liveleaderboard.png)
+
+Main monitoring screen that auto-polls submissions, aggregates scores by team and displays ranked teams with visual indicators for rank/score changes; navigate with `j/k`, drill with `Enter`.
+
+---
+
+### **Screen 6: Submissions List**
+
+![Submissions](uploads/cli-screenshots/submissions.png)
+
+Lists all submissions for the selected team (or contest view) and an option to drill into the detail of the submission.
+
+---
+
+### **Screen 7: Submission Detail**
+
+![Submission Detail](uploads/cli-screenshots/submissiondetails.png)
+
+Detailed view of a single submission including status, descriotion, total score and judgers' comments.
+
+---
+
+### **Screen 8: PAT Management**
+
+![PAT Management](uploads/cli-screenshots/patmanagement.png)
+
+Manage Personal Access Tokens.
 
 ---
 
@@ -122,6 +224,64 @@ Draw the screen workflow of your client (which are the possible screens that you
 ---
 
 :pencil2: *Add your diagrams here*
+## Screen Navigation Workflow
+
+Start → **Login** (email/password) → **Main Menu** → choose action:
+
+- Option A: Browse contests → Contest List → Contest Detail → Live Leaderboard → Submission Detail
+- Option B: Personal Access Token (PAT) Management
+
+```
+START
+	└─▶ Login (email / password)
+			 └─▶ Main Menu
+						├─▶ Browse Contests ----------┐
+						│     └─▶ Contest List        │
+						│            └─▶ Contest Detail│
+						│                  └─▶ Live Leaderboard
+						│                          └─▶ Submission Detail
+						└─▶ PAT Management ---------┘
+
+Notes:
+- Login is required on start; successful login returns to Main Menu (session saved optionally).
+- From Main Menu you can select Browse Contests (follow contest flow) or PAT Management.
+```
+
+### Action keys by screen
+
+1) **Login screen**
+- `Tab` = switch fields, `Enter` = submit
+
+2) **Main Menu**
+- `j`/`k` = navigate menu items, `Enter` = select, `q` = quit
+
+3) **Contest List / Contest Detail**
+- `j`/`k` = navigate, `Enter` = view/select, `r` = refresh, `n`/`p` = next/previous page, `b` = back, `q` = quit
+
+4) **Live Leaderboard**
+- `Enter` / `w` = start/stop live watch (toggle), `b` / `Esc` = back, `q` = quit
+
+5) **Submissions List**
+- `j`/`k` = select team/row, `Enter` / `d` = drill-down into submission, `r` = refresh, `b` = back, `q` = quit
+
+6) **Submission Detail**
+- `j`/`k` = navigate test-case rows, `Enter` = view details, `b` = back, `q` = quit
+
+7) **PAT Management (menu)**
+- `b` / `Esc` = back to Main Menu, `q` = quit
+
+8) **PAT List / Create PAT**
+- `j`/`k` = navigate tokens, `r` = refresh, `n` = create new PAT, `b` = back, `q` = quit
+
+### Legend
+- `q` : quit from any screen
+- `j`/`k` : move cursor up/down
+- `Enter` : primary select / drill-down
+- `b` or `Esc` : back to previous screen
+- `r` : refresh current view
+- `n` / `p` : pagination controls (next/previous)
+
+---
 
 ## Client implementation
 
@@ -155,6 +315,154 @@ Draw the screen workflow of your client (which are the possible screens that you
 ---
 
 :pencil2: *Implement your client and include a few screenshots of the final version of the client to show that meets the requirements*
+## Implementation Summary
+
+### **Project Structure**
+
+```
+coding-contest-client-cli/
+├── README.md                 # Installation & usage guide
+├── Makefile                  # Build automation (lint, test, build, fmt)
+├── go.mod / go.sum          # Go dependency management
+├── .env.example             # Configuration template
+│
+├── cmd/
+│   └── ccwatch/
+│       └── main.go          # CLI parsing & initialization
+│
+└── internal/
+	 ├── api/                 # HTTP API client
+	 │   ├── client.go        # Contest System API calls (GetSubmissions, GetScores, etc)
+	 │   └── client_test.go   # Unit tests (pagination, auth, error handling)
+	 │
+	 ├── auth/                # Authentication & session
+	 │   ├── auth.go          # Login, PAT, session persistence
+	 │   └── auth_test.go     # Session save/load tests
+	 │
+	 ├── config/              # CLI configuration
+	 │   ├── config.go        # Config struct + validation (CCS_* env vars)
+	 │   └── config_test.go   # Config validation tests
+	 │
+	 ├── leaderboard/         # Business logic
+	 │   ├── leaderboard.go   # Build() & Diff() functions
+	 │   └── leaderboard_test.go  # Ranking & delta detection tests
+	 │
+	 ├── model/              # Data structs (shared)
+	 │   ├── submission.go
+	 │   ├── team.go
+	 │   ├── score.go
+	 │   └── snapshot.go
+	 │
+	 ├── tui/                # Terminal UI (Bubble Tea)
+	 │   ├── app.go          # Main state machine & Update/View
+	 │   ├── ui.go           # Screen renderers
+	 │   └── messages.go     # Message types
+	 │
+	 ├── ui/                 # Styling
+	 │   └── styles.go       # Lipgloss color/layout helpers
+	 │
+	 └── watch/              # Polling
+		  └── watch.go        # Timer-based polling loop
+```
+
+### **Dependencies**
+
+```go
+require (
+	 github.com/charmbracelet/bubbletea v0.26.6  // TUI framework
+	 github.com/charmbracelet/lipgloss  v0.10.0  // Terminal styling
+)
+```
+
+**Installation:**
+```bash
+cd coding-contest-client-cli
+go mod tidy
+```
+
+### **Configuration & Running**
+
+**Environment Variables** (CCS_*):
+- `CCS_BASE_URL` : API server URL (required)
+- `CCS_API_PREFIX` : API path prefix (default: /api)
+- `CCS_INTERVAL` : Poll frequency (default: 8s)
+- `CCS_TIMEOUT` : Timeout (default: 20s)
+- `CCS_TOP_N` : Leaderboard size (default: 10)
+
+**Run Command:**
+```bash
+go run ./cmd/ccwatch \
+  --base-url http://localhost:3000 \
+  --api-prefix /api \
+  --token YOUR_JWT_OR_PAT \
+  --contest-id YOUR_CONTEST_UUID \
+  --interval 8s \
+  --top 10
+```
+
+### **Quality Assurance**
+
+**Makefile Targets:**
+```bash
+make lint    # gofmt check + go vet
+make test    # go test ./... (all packages)
+make build   # Compile to binary
+make fmt     # Auto-format code
+```
+
+**Test Coverage** (4 packages with tests):
+- `internal/api` : HTTP client, pagination, auth headers
+- `internal/auth` : Session save/load, login flow, PAT operations  
+- `internal/config` : Config validation (empty BaseURL, negative TopN)
+- `internal/leaderboard` : Build aggregation, Diff detection, ranking logic
+
+**Run Tests:**
+```bash
+make test  # Expected: ok for 4 packages, "?" for packages without tests
+```
+
+### **Key Implementation Patterns**
+
+1. **API Client** (`internal/api/client.go`):
+	- Pagination helper: automatically fetches all pages (50 items/page default)
+	- Error handling: wraps HTTP errors with helpful context
+	- Contest-scoped routes: `/contests/{id}/submissions` (not just `/submissions`)
+	- Example: `GetSubmissions(contestID string) ([]Submission, error)`
+
+2. **Leaderboard Logic** (`internal/leaderboard/leaderboard.go`):
+	- `Build()`: Aggregates submissions by team, calculates totals, sorts by score
+	- `Diff()`: Compares old/new snapshots, detects rank changes & new teams
+	- Pure functions: no side effects, fully testable
+
+3. **Terminal UI** (`internal/tui/app.go`):
+	- Bubble Tea state machine: Update() processes messages, View() renders
+	- Cursor management: bounds cursor to displayed rows, preserves on refresh
+	- Command pattern: async API calls return messages with data
+	- Message types: contestsLoadedMsg, leaderboardLoadedMsg, submissionsLoadedMsg
+
+4. **Configuration** (`internal/config/config.go`):
+	- 12-factor app: CLI flags override env vars override defaults
+	- Validation: ensures required fields, positive intervals
+	- Example: `go run ./cmd/ccwatch --interval 5s` overrides `CCS_INTERVAL=8s`
+
+5. **Authentication** (`internal/auth/auth.go`):
+	- Session persistence: saves JWT to `~/.coding-contest-cli/session.json`
+	- Login support: POST /auth/login with email/password
+	- PAT support: Uses existing token or create new Personal Access Token
+
+### **Source Attribution**
+
+- **Bubble Tea** (github.com/charmbracelet/bubbletea) - MIT License - TUI framework
+- **Lipgloss** (github.com/charmbracelet/lipgloss) - MIT License - Terminal styling
+- **All other code** written from scratch (no borrowed code)
+
+### **Features Beyond Basic API Mapping**
+
+1. **Auto-polling** - Not one-shot, but continuous with interval
+2. **Live diff detection** - Shows rank/score changes with visual feedback
+3. **Stateful UI** - Cursor management, screen transitions
+4. **Pagination abstraction** - Transparent multi-page fetching
+5. **Error context** - Helpful error messages
 
 ---
 
