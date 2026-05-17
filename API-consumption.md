@@ -508,34 +508,9 @@ Provide a diagram that shows how the service communicates with other parts in th
 ---
 #### Ecosystem Diagram
 
-:pencil2: ┌──────────────────┐
-                    │  External Client  │
-                    │ (Postman/Browser) │
-                    └────────┬─────────┘
-                             │ REST (HTTP)
-                             ▼
-┌─────────────────────────────────────────────────────────────┐
-│              Notification Service (port 4001)                │
-│                                                             │
-│  ┌──────────────┐  ┌───────────────┐  ┌──────────────────┐ │
-│  │   REST API    │  │   Polling     │  │     Mailer       │ │
-│  │ Subs +        │  │   Worker      │─▶│  Nodemailer      │ │
-│  │ Deliveries    │  │  (every 15s)  │  │  + retry (x3)    │ │
-│  └──────┬────────┘  └──────┬────────┘  └────────┬─────────┘ │
-│         └──────┐    ┌──────┘                     │           │
-│                ▼    ▼                            │           │
-│         ┌─────────────────┐                      │           │
-│         │service-data.json│                      │           │
-│         └─────────────────┘                      │           │
-└─────────────────────────────────────────────────────────────┘
-                      │                            │
-            HTTP GET + token                  SMTP send
-                      │                            │
-                      ▼                            ▼
-           ┌──────────────────┐        ┌──────────────────┐
-           │ Main Contest API │        │   SMTP Server    │
-           │  (port 3000)     │        │ (Ethereal/real)  │
-           └──────────────────┘        └──────────────────┘
+:pencil2: 
+<img width="1440" height="1040" alt="image" src="https://github.com/user-attachments/assets/6944733d-7fdf-4adf-91bc-18cfa75f0d95" />
+
 ---
 ## Auxiliary service implementation
 
