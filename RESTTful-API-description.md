@@ -68,7 +68,6 @@ Different applications can use the API simultaneously. Organizers might manage c
 
 ---
 
-
 ## Main concepts and relations
 <details>
 <summary>
@@ -85,7 +84,6 @@ A description of the main concepts for the Forum API could be:
 Include a diagram which shows the relations among concepts.
 
 This section is important because it outlines the concepts that you will later implement. In particular, the diagram defined here will follow you throughout the project report and you will be adding more details to it. 
-
 
 </bloquote>
 
@@ -149,23 +147,36 @@ The purpose of this task is to get more familiar with what an API is. This will 
 
 ---
 
-A related API is the Eventbrite API (https://www.eventbrite.com/platform/docs/introduction), which manages events, ticket sales, and attendee registrations. The API allows users to create and publish events, manage ticket types and pricing, track attendee registrations, and retrieve analytics about event performance. Similar to Coding Contest System API, organizations use Eventbrite API to integrate event management into their own platforms without building ticketing infrastructure from scratch.
+A related API is the Asana REST API (https://developers.asana.com/reference/rest-api-reference), which manages project and task workflows for team collaboration. The API allows users to create and manage projects, assign tasks to team members, track progress through custom fields and status updates, and provide feedback through comments. Organizations use the Asana API to integrate task management into their existing workflows and automate project tracking without building collaboration infrastructure from scratch. Similar to the Coding Contest System API, Asana manages structured workflows where organizers create projects, assign work to team members, track deliverables, and evaluate progress through feedback mechanisms.
 
-The Eventbrite API can be classified as a CRUD-style REST API. It organizes functionality around resources like events, organizations, users, and orders, each accessible through predictable URL patterns. For example, retrieving an event uses:
-```http
-GET /v3/events/{event_id}/
-```
-Creating a new event uses:
-```http
-POST /v3/organizations/{organization_id}/events/
-```
-And updating event details uses:
-```http
-POST /v3/events/{event_id}/
-```
-The API uses standard HTTP methods (GET, POST, PATCH, DELETE) and returns JSON responses. Authentication is stateless, requiring an OAuth token with each request. The API follows RESTful principles with resource-based URLs and standard HTTP methods. Like most modern REST APIs, it focuses on clear resource structures and CRUD operations rather than implementing hypermedia controls. This matches the approach planned for the Coding Contest System API, which will expose contests, teams, and submissions as resources with similar CRUD operations.
+The Asana API can be classified as a CRUD-style REST API. It organizes functionality around resources like tasks, projects, users, teams, and custom fields, each accessible through predictable URL patterns. It uses all standard HTTP methods correctly. For example:
 
-An example client using the Eventbrite API is Zapier, an automation platform that connects different web services. Zapier's Eventbrite integration lets users create automated workflows, such as adding new Eventbrite attendees to a Google Sheets spreadsheet or sending a Slack notification when someone registers for an event. When a user sets up such an automation, Zapier authenticates with both the Eventbrite API and the target service API, then monitors the Eventbrite API for new registrations using GET requests to the attendees endpoint. When it detects a new attendee, it retrieves their information from the API and forwards it to the other service. This shows how the Coding Contest System API could enable similar integrations, allowing developers to build automation tools that react to new contest registrations, submissions, or score updates without building custom monitoring systems.
+Retrieving a task:
+```http
+GET /tasks/{task_gid}
+```
+Creating a new task:
+```http
+POST /tasks
+```
+Updating a task:
+```http
+PUT /tasks/{task_gid}
+```
+Deleting a task:
+```http
+DELETE /tasks/{task_gid}
+```
+
+The same pattern applies to project resources. For example, retrieving all projects in a workspace uses `GET /projects`, creating a project uses `POST /projects`, and removing one uses `DELETE /projects/{project_gid}`. Authentication is stateless, requiring a personal access token or OAuth token with each request. The API follows RESTful principles with resource-based URLs and correct HTTP method usage across all resources.
+
+An example client using the Asana API is the Slack integration for Asana. This integration authenticates with the Asana API using OAuth, then allows users to create tasks directly from Slack messages, convert Slack threads into trackable tasks, receive notifications when task statuses change, and view task details without leaving Slack. By consuming the Asana API, the integration provides seamless task management within the chat platform without maintaining separate tracking systems. This demonstrates how the Coding Contest System API could similarly support integrations with communication platforms, allowing organizers to manage contests, teams to submit projects, and judges to provide scores through various interfaces while relying on the same backend for data consistency.
+
+---
+
+## Use of AI Tools
+
+AI tools were used in a limited supporting role during this deliverable. Specifically, AI was used to help understand how to structure a concept relationship diagram and what elements are typically included in one. AI was also used for language refinement when writing sections to ensure the text reads clearly and professionally. All core decisions including the API description, concept definitions, relationships, and the choice of related work were made by the team. The written content reflects our own understanding of the system we are designing.
 
 ---
 
