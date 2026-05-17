@@ -476,7 +476,18 @@ You must provide a description of the service. You must clarify which are the go
 
 ---
 
-:pencil2: *Write your description here*
+:pencil2: The **Coding Contest Notification Service** is a separate background service that watches for changes in the main Contest API and sends email notifications to subscribed users.
+
+**What it does:**
+
+- Polls the main API every 15 seconds to check for contest changes
+- Detects four types of events: contest activated, new submission, leaderboard change, results updated
+- Sends emails to subscribers who opted in for those events
+- Retries failed emails up to 3 times and never sends the same notification twice
+
+**How it works with the main API:**
+
+The service only reads data from the main API using HTTP GET requests with a Bearer token. It compares the current state with the previous one to detect changes. The main API does not know this service exists — no webhooks or special setup needed. Both services run independently.
 
 ---
 
