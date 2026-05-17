@@ -486,13 +486,11 @@ You must provide a description of the service. You must clarify which are the go
 
 ---
 
-:pencil2: The Coding Contest Notification Service is a separate service that works alongside the main contest API. Its job is to automatically send email updates to users when important contest events happen, such as a contest starting, new submissions, leaderboard changes, or updated results.
+:pencil2:The Coding Contest Notification Service is a separate service that automatically sends email updates about important contest events, such as contest start, new submissions, leaderboard changes, and result updates.
 
-The service runs independently and regularly checks the main API using secure HTTP requests. It compares new data with previous records to detect changes and sends notifications based on user subscription preferences.
+It works independently by regularly checking the main API through secure HTTP requests and detecting changes in contest data. Based on user preferences, it sends email notifications and retries failed deliveries if needed.
 
-The main goal of this service is to keep notification tasks separate from the main API so contest operations stay fast and reliable. It also handles email failures safely using retry attempts and keeps a log of sent emails for tracking and debugging.
-
-The service also provides its own REST API for managing subscriptions and viewing notification history, allowing users or future frontends to control notification settings easily.
+The service helps keep the main API fast and reliable by handling notification tasks separately. It also provides its own API for managing subscriptions and viewing notification history.
 
 ---
 
