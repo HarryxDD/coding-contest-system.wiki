@@ -487,7 +487,7 @@ You must provide a description of the service. You must clarify which are the go
 
 **How it works with the main API:**
 
-The service only reads data from the main API using HTTP GET requests with a Bearer token. It compares the current state with the previous one to detect changes. The main API does not know this service exists — no webhooks or special setup needed. Both services run independently.
+The service only reads data from the main API using HTTP GET requests with a Bearer token. It compares the current state with the previous one to detect changes. The main API does not know this service exists,no webhooks or special setup needed. Both services run independently.
 
 ---
 
@@ -506,9 +506,39 @@ Provide a diagram that shows how the service communicates with other parts in th
 </details>
 
 ---
+#### Ecosystem Diagram
 
-:pencil2: *Put your diagram here*
-
+:pencil2:        ┌──────────────────┐
+                │  External Client  │
+                │ (Postman/Browser) │
+                └────────┬─────────┘
+                         │ REST calls (HTTP)
+                         ▼
+┌─────────────────────────────────────────────────────────────┐
+│              Notification Service (port 4001)                │
+│                                                             │
+│  ┌──────────────────┐  ┌───────────────┐  ┌──────────────┐ │
+│  │    REST API       │  │   Polling     │  │   Mailer     │ │
+│  │  (Subscriptions,  │  │   Worker      │─▶│ (Nodemailer  │ │
+│  │   Deliveries)     │  │  (every 15s)  │  │  + retries)  │ │
+│  └────────┬──────────┘  └──────┬────────┘  └──────┬───────┘ │
+│           │                    │                   │         │
+│           ▼                    ▼                   │         │
+│       ┌───────────────────────────┐                │         │
+│       │    service-data.json      │                │         │
+│       │  (subscriptions, events,  │                │         │
+│       │   snapshots, deliveries)  │                │         │
+│       └───────────────────────────┘                │         │
+└─────────────────────────────────────────────────────────────┘
+│                       │
+HTTP GET (poll)             SMTP send
+Bearer token auth                 │
+│                       │
+▼                       ▼
+┌────────────────────┐   ┌──────────────────┐
+│  Main Contest API  │   │   SMTP Server    │
+│   (port 3000)      │   │ (Ethereal/real)  │
+└────────────────────┘   └──────────────────┘
 ---
 ## Auxiliary service implementation
 
