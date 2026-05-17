@@ -1,4 +1,4 @@
-# Important information for Deadline 5
+![alt](url)# Important information for Deadline 5
 
 
 :bangbang:&nbsp;&nbsp;**This chapter should be completed by Deadline 5** *(see course information at [Lovelace](http://lovelace.oulu.fi))*
@@ -7,8 +7,8 @@
 <details>
 <summary>
 :bookmark_tabs:&nbsp;&nbsp;<strong>Chapter summary</strong>
-</summary>
-
+</summary>![alt](url)
+![alt](url)
 <bloquote>
 In this section your group must design, implement and test a client application that uses the RESTful API implemented by you. If you utilize HTML and JavaScript, it is mandatory that the HTML is contained in static files. It means that your server cannot generate HTML dynamically (using PHP or JSP).  All modifications made to the webpage must be done in the client side using javascript. Of course,  you can use anchors (<a>) to load a new URL. Please, consider  the <a href="http://en.wikipedia.org/wiki/Same_origin_policy">Same Origin Policy"</a>  because it might cause problems to your client implementation. It is recommend to host the files in a local HTTP server and not directly in your file system. We will give you more instructions in Exercise 4. 
 
@@ -508,37 +508,34 @@ Provide a diagram that shows how the service communicates with other parts in th
 ---
 #### Ecosystem Diagram
 
-:pencil2:        ┌──────────────────┐
-                │  External Client  │
-                │ (Postman/Browser) │
-                └────────┬─────────┘
-                         │ REST calls (HTTP)
-                         ▼
+:pencil2: ┌──────────────────┐
+                    │  External Client  │
+                    │ (Postman/Browser) │
+                    └────────┬─────────┘
+                             │ REST (HTTP)
+                             ▼
 ┌─────────────────────────────────────────────────────────────┐
 │              Notification Service (port 4001)                │
 │                                                             │
-│  ┌──────────────────┐  ┌───────────────┐  ┌──────────────┐ │
-│  │    REST API       │  │   Polling     │  │   Mailer     │ │
-│  │  (Subscriptions,  │  │   Worker      │─▶│ (Nodemailer  │ │
-│  │   Deliveries)     │  │  (every 15s)  │  │  + retries)  │ │
-│  └────────┬──────────┘  └──────┬────────┘  └──────┬───────┘ │
-│           │                    │                   │         │
-│           ▼                    ▼                   │         │
-│       ┌───────────────────────────┐                │         │
-│       │    service-data.json      │                │         │
-│       │  (subscriptions, events,  │                │         │
-│       │   snapshots, deliveries)  │                │         │
-│       └───────────────────────────┘                │         │
+│  ┌──────────────┐  ┌───────────────┐  ┌──────────────────┐ │
+│  │   REST API    │  │   Polling     │  │     Mailer       │ │
+│  │ Subs +        │  │   Worker      │─▶│  Nodemailer      │ │
+│  │ Deliveries    │  │  (every 15s)  │  │  + retry (x3)    │ │
+│  └──────┬────────┘  └──────┬────────┘  └────────┬─────────┘ │
+│         └──────┐    ┌──────┘                     │           │
+│                ▼    ▼                            │           │
+│         ┌─────────────────┐                      │           │
+│         │service-data.json│                      │           │
+│         └─────────────────┘                      │           │
 └─────────────────────────────────────────────────────────────┘
-│                       │
-HTTP GET (poll)             SMTP send
-Bearer token auth                 │
-│                       │
-▼                       ▼
-┌────────────────────┐   ┌──────────────────┐
-│  Main Contest API  │   │   SMTP Server    │
-│   (port 3000)      │   │ (Ethereal/real)  │
-└────────────────────┘   └──────────────────┘
+                      │                            │
+            HTTP GET + token                  SMTP send
+                      │                            │
+                      ▼                            ▼
+           ┌──────────────────┐        ┌──────────────────┐
+           │ Main Contest API │        │   SMTP Server    │
+           │  (port 3000)     │        │ (Ethereal/real)  │
+           └──────────────────┘        └──────────────────┘
 ---
 ## Auxiliary service implementation
 
