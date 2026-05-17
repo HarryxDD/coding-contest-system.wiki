@@ -150,6 +150,28 @@ Similar validation and authorization checks were applied across other modules. F
 
 ---
 
+### Test Coverage Strategy
+
+Our test suite covers all service and controller files which contain the actual API business logic. The overall statement coverage across these files is above 85%.
+
+The following file categories are intentionally excluded from coverage targets:
+
+**Repository abstract classes** (`user.repository.ts`, `contest.repository.ts`, etc.) — these are abstract classes that define the repository interface. They contain no implementation, only method signatures. The actual implementations are TypeORM relational repositories which are thin query wrappers around the ORM. Testing these would mean testing TypeORM itself rather than our application logic.
+
+**Domain classes** (`user.ts`, `contest.ts`, `team.ts`, etc.) — plain data container classes with no methods or business logic. They exist only to define the shape of domain objects.
+
+**DTO classes** — class definitions decorated with `class-validator` annotations. The validation behavior is provided entirely by the library and does not require separate tests.
+
+**Module files** — NestJS module definitions that wire together dependencies. They contain no logic.
+
+**`lower-case.transformer.ts`** — a single line utility function that calls `.toLowerCase().trim()` on a string. There are no branches or error paths to test.
+
+**`data-source.ts`** — database connection configuration that requires a live database to execute. It is covered implicitly by every E2E test that boots the application.
+
+The files that matter for testing an API — the services that implement business rules and the controllers that handle HTTP requests — are all covered and tested. Services are tested with unit tests using mocked repositories, and controllers are tested with E2E tests using Supertest against a real running application instance.
+
+---
+
 ## REST conformance
 
 <details>
@@ -206,6 +228,8 @@ We use NestJS pipes and DTO validation to validate route and query parameters be
 
 Query parameters such as `page`, `limit`, `filters`, and `sort` are handled through DTOs with `class-transformer` and `class-validator`. This is more suitable than using a pipe for each optional query field, because it allows default values and structured query parsing in one place.
 
+`ParseUUIDPipe` is built into NestJS and requires no additional libraries. It is part of the `@nestjs/common` package and is supported by default in any NestJS project.
+
 ---
 
 ### Schema Validation
@@ -242,13 +266,15 @@ Explain your caching decisions here. Include an explanation for every GET method
 
 We implemented server-side caching on the contest list endpoint using NestJS's built-in `CacheModule` with an in-memory store.
 
-`GET /contests` is cached for 60 seconds. This endpoint is the most read-heavy in the system since participants, judges, and organizers all browse contests frequently. The TTL of 60 seconds keeps the data reasonably fresh while reducing repeated database queries during peak usage.
+`GET /contests` is cached for 5 minutes. This endpoint is the most read-heavy in the system since participants, judges, and organizers all browse contests frequently. The TTL of 5 minutes keeps the data reasonably fresh while reducing repeated database queries during peak usage.
 
 `GET /contests/:id` is not cached. A specific contest may have its deadline, status, or details updated by the organizer at any point, and returning stale data to a participant (for example, a wrong submission deadline) is a real problem. The query cost of fetching a single row by primary key is low enough that caching is not justified here.
 
 All other `GET` endpoints are not cached. Resources like team members, submissions, and scores change frequently enough that the consistency risk outweighs any performance benefit at this scale.
 
-Cache invalidation is not manually implemented. The in-memory cache expires automatically after the TTL. If a contest is updated within the 60-second window, clients may receive slightly stale data from the list endpoint until the cache expires naturally.
+Cache invalidation is implemented manually. When a contest is created, updated, or deleted, the cache key `contests_list` is deleted immediately so the next request fetches fresh data from the database.
+
+If a contest is updated within the 5-minute window and cache invalidation has not triggered, clients may receive slightly stale data until the TTL expires naturally.
 
 ---
 
@@ -269,7 +295,7 @@ We implemented a two-layer authentication system supporting both JWT Bearer toke
 
 The public endpoints are `POST /auth/login` and `POST /auth/register`. Login returns a short-lived JWT containing the user's `id`, `role`, and `permissions`. Every protected endpoint validates this token using `JwtOrPatAuthGuard`, which accepts either a JWT or a PAT in the `Authorization: Bearer <token>` header.
 
-Personal Access Tokens are a separate authentication mechanism available at `POST /pat`. A user can create a PAT with a specific set of permissions scoped to their role. For example, an ORGANIZER can create a token with only `contest:read` and `team:read` permissions and share it with a third-party tool. Whoever holds that token gets exactly those permissions, regardless of who makes the request. This is the key difference from JWT — the token carries the access, not the identity. PATs can be listed at `GET /pat` and revoked at `DELETE /pat/:id`.
+Personal Access Tokens are a separate authentication mechanism available at `POST /pat`. A user can create a PAT with a specific set of permissions scoped to their role. For example, an ORGANIZER can create a token with only `contest:read` and `team:read` permissions and share it with a third-party tool. Whoever holds that token gets exactly those permissions, regardless of who makes the request. This is the key difference from JWT: the token carries the access, not the identity. PATs can be listed at `GET /pat` and revoked at `DELETE /pat/:id`.
 
 Authorization is enforced at two levels. At the controller level, `RolesGuard` checks the role from the token against the allowed roles for that route. At the service level, additional business rules apply — for example, only an assigned judge can submit scores, and only a team member can create a submission for their team.
 
@@ -277,7 +303,20 @@ This project does not use API keys. Access is granted through JWT tokens or PATs
 
 ---
 
-### Use of AI-tools
+### NestJS Project Structure and Best Practices
+
+This project follows the hexagonal architecture pattern recommended for NestJS applications. The structure separates domain logic, application services, and infrastructure concerns into distinct layers.
+
+Useful references:
+- [NestJS Official Documentation](https://docs.nestjs.com/)
+- [NestJS Pipes and Validation](https://docs.nestjs.com/pipes)
+- [NestJS Guards and Authorization](https://docs.nestjs.com/guards)
+- [Hexagonal Architecture in NestJS](https://medium.com/@sagarsishir51/mastering-hexagonal-architecture-in-nestjs-a-practical-guide-ccc10ed155bf)
+- [NestJS Boilerplate Reference](https://github.com/brocoders/nestjs-boilerplate)
+
+---
+
+### Use of AI
 
 We utilized AI tools primarily to help us understand framework-related errors encountered during module implementation, as well as for language refinement and formatting when drafting our documentation. Additionally, to handle repetitive boilerplate code, we asked AI to generate the initial file structures for our hexagonal architecture, such as the mapper and repository files. Our team manually implemented all of the core business logic, including the services and controllers.
 
