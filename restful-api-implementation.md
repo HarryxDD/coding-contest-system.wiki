@@ -202,9 +202,7 @@ Write a short rationale of how URL converters are used, including your thoughts 
 
 ---
 
-We use NestJS pipes and DTO validation to validate route and query parameters before they reach the service layer. In several controllers, UUID path parameters are validated with `ParseUUIDPipe`, for example in routes such as `/teams/:id`, `/team-members/:id`, and `/scores/:id`. This ensures malformed identifiers are rejected early with `400 Bad Request`.
-
-Not every route currently applies `ParseUUIDPipe` consistently. Some controllers still accept `:id` as a plain string and rely on later validation in the service or database layer. Even so, all primary keys in the system are UUIDs, and the intended design is that resource identifiers follow that format throughout the API.
+We use NestJS pipes and DTO validation to validate route and query parameters before they reach the service layer. In several controllers, UUID path parameters are validated with `ParseUUIDPipe`, for example in routes such as `/teams/:id`, `/team-members/:id`, and `/scores/:id`. This ensures malformed identifiers are rejected early with `400 Bad Request`. All primary keys in the system are UUIDs, and the intended design is that resource identifiers follow that format throughout the API.
 
 Query parameters such as `page`, `limit`, `filters`, and `sort` are handled through DTOs with `class-transformer` and `class-validator`. This is more suitable than using a pipe for each optional query field, because it allows default values and structured query parsing in one place.
 
