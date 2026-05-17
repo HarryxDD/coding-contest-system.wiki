@@ -85,8 +85,10 @@ The terminal UI approach provides:
 | Scores | GET | `/submissions/{submissionId}/scores` | Get all scores (test case judgings) for a submission |
 | Teams | GET | `/teams/{teamId}` | Resolve team name from ID |
 | Contests | GET | `/contests` | List available contests |
-
-**Authentication**: All requests use `Authorization: Bearer <JWT_TOKEN or PAT>` header provided via CLI args or environment variables.
+| Auth (login) | POST | `/auth/login` | Obtain JWT for authenticated requests (email/password)
+| PATs | GET | `/pat` | List personal access tokens for the authenticated user |
+| PATs | POST | `/pat` | Create a new personal access token |
+| PATs | DELETE | `/pat/{id}` | Revoke / delete a personal access token |
 
 ---
 
@@ -116,11 +118,12 @@ Provide a use case diagram of your application. For each case, specify which is 
  
 | Use Case | Actor | API Resources | Description |
 |----------|-------|---------------|-------------|
-| **UC1: Authenticate** | User | Auth endpoint (JWT / PAT) | User provides credentials to obtain a token for subsequent API calls |
+| **UC1: Authenticate** | User | `POST /auth/login` | User enters email and password to authenticate and obtain a JWT for subsequent API calls |
 | **UC2: Select contest** | User | `GET /contests` | Fetches the list of available contests so the user can choose one to monitor |
 | **UC3: Monitor live leaderboard** | User | `GET /contests/{id}/submissions`, `GET /teams/{id}` | Application auto-polls submissions every N seconds, aggregates scores by team, displays a ranked leaderboard, and highlights rank/score changes with visual indicators |
 | **UC4: Review team submissions** | User | `GET /contests/{id}/submissions/{id}` | User navigates the leaderboard with j/k keys and presses Enter to drill into a selected team's individual submissions |
-| **UC5: View submission scores** *(«include» of UC4)* | User | `GET /submissions/{id}/scores` | Automatically triggered when reviewing a submission — fetches per-test-case pass/fail detail for the selected submission |
+| **UC5: View submission scores** *(«include» of UC4)* | User | `GET /submissions/{id}/scores` | Automatically triggered when reviewing a submission, it fetches per-test-case pass/fail detail for the selected submission |
+| **UC6: Manage PATs** | User | `GET /pat`, `POST /pat`, `DELETE /pat/{id}` | User views existing PATs, creates a new PAT, and revokes a PAT when it is no longer needed |
  
 ---
 
@@ -231,17 +234,9 @@ Start → **Login** (email/password) → **Main Menu** → choose action:
 - Option A: Browse contests → Contest List → Contest Detail → Live Leaderboard → Submission Detail
 - Option B: Personal Access Token (PAT) Management
 
-```
-START
-	└─▶ Login (email / password)
-			 └─▶ Main Menu
-						├─▶ Browse Contests ----------┐
-						│     └─▶ Contest List        │
-						│            └─▶ Contest Detail│
-						│                  └─▶ Live Leaderboard
-						│                          └─▶ Submission Detail
-						└─▶ PAT Management ---------┘
+![PAT Management](uploads/navigation-flow.png)
 
+```
 Notes:
 - Login is required on start; successful login returns to Main Menu (session saved optionally).
 - From Main Menu you can select Browse Contests (follow contest flow) or PAT Management.
@@ -267,11 +262,8 @@ Notes:
 6) **Submission Detail**
 - `j`/`k` = navigate test-case rows, `Enter` = view details, `b` = back, `q` = quit
 
-7) **PAT Management (menu)**
-- `b` / `Esc` = back to Main Menu, `q` = quit
-
-8) **PAT List / Create PAT**
-- `j`/`k` = navigate tokens, `r` = refresh, `n` = create new PAT, `b` = back, `q` = quit
+7) **PAT Management**
+- `j`/`k` = navigate tokens, `r` = refresh, `n` = create new PAT, `d` = delete a token, `b` = back, `q` = quit
 
 ### Legend
 - `q` : quit from any screen
@@ -394,8 +386,6 @@ go mod tidy
 go run ./cmd/ccwatch \
   --base-url http://localhost:3000 \
   --api-prefix /api \
-  --token YOUR_JWT_OR_PAT \
-  --contest-id YOUR_CONTEST_UUID \
   --interval 8s \
   --top 10
 ```
@@ -486,11 +476,7 @@ You must provide a description of the service. You must clarify which are the go
 
 ---
 
-:pencil2:The Coding Contest Notification Service is a separate service that automatically sends email updates about important contest events, such as contest start, new submissions, leaderboard changes, and result updates.
-
-It works independently by regularly checking the main API through secure HTTP requests and detecting changes in contest data. Based on user preferences, it sends email notifications and retries failed deliveries if needed.
-
-The service helps keep the main API fast and reliable by handling notification tasks separately. It also provides its own API for managing subscriptions and viewing notification history.
+:pencil2: *Write your description here*
 
 ---
 
@@ -545,6 +531,12 @@ Provide a diagram that shows how the service communicates with other parts in th
 ---
 
 :pencil2: *Do not need to write anything here. Implement your service*
+
+---
+
+### Use of AI-tools
+
+We used AI tools mainly for language refinement and formatting when drafting the documentation. We also used AI to help with repetitive UI-related code, especially for boilerplate screen rendering and layout helpers. In addition, we provided a detailed description to the AI so it could draft the diagram structure for us. All core implementation work was done manually by our team.
 
 ---
 
