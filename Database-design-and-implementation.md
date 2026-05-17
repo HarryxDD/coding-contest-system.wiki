@@ -91,7 +91,7 @@ Stores information for all users in the system including admins, organizers, jud
 |:------: |:-------:|:--------------:|:-------------:|:-----------------: |:--------:|
 |id|uuid|not null|unique identifier for each user|primary key, auto-generated||
 |username|varchar(50)|not null, max 50 characters|user's login name|unique||
-|email|varchar(100)|not null, max 100 characters|user's email address|unique||
+|email|varchar(50)|not null, max 50 characters|user's email address|unique||
 |password_hash|varchar(255)|not null|hashed password for authentication|||
 |role|enum|'admin', 'organizer', 'judge', 'participant'|system-level role determining user permissions|default: 'participant'||
 |profile_pic|varchar(500)|max 500 characters|url to user's profile image stored in cloud|nullable||
@@ -109,12 +109,12 @@ Represents coding competitions or hackathons. Stores all contest details includi
 |name|varchar(100)|not null, max 100 characters|contest title|||
 |description|text||detailed information about the contest|nullable||
 |reward|text||prize description for winners|nullable||
-|max_team_size|int|not null, positive integer|maximum members allowed per team|default: 5||
-|max_teams|int|positive integer|maximum teams allowed in contest|nullable (null means unlimited)||
+|max_team_size|int|not null|maximum members allowed per team|default: 5||
+|max_teams|int|nullable|maximum teams allowed in contest|null means unlimited||
 |start_date|timestamp|not null|when contest begins|||
 |end_date|timestamp|not null|when contest ends|||
 |submission_deadline|timestamp|not null|final deadline for project submissions|||
-|is_active|boolean|not null|whether contest is currently active|default: true||
+|is_active|boolean|not null|whether contest is currently active|default: false||
 |organizer_id|uuid|not null|user who created and manages this contest||foreign key: users.id|
 |created_at|timestamp|not null|timestamp when contest was created|default: current timestamp||
 |updated_at|timestamp||timestamp when contest was last modified|auto-updated on changes||
@@ -132,7 +132,7 @@ Defines evaluation criteria for a specific contest. Judges score submissions bas
 |contest_id|uuid|not null|contest this criterion belongs to||foreign key: contests.id|
 |name|varchar(100)|not null, max 100 characters|criterion name (e.g., "Innovation", "Code Quality")|||
 |description|text||detailed explanation of what this criterion evaluates|nullable||
-|max_score|int|not null, positive integer|maximum points judges can award for this criterion|||
+|max_score|int|not null|maximum points judges can award for this criterion|||
 
 ---
 
@@ -151,7 +151,7 @@ Represents groups competing in contests. Each team belongs to exactly one contes
 ---
 
 ### **Table: team_members**
-Junction table connecting users to teams. Manages many-to-many relationship between users and teams. A user can be on multiple teams (different contests), and a team has multiple members.
+Junction table connecting users to teams. Manages many-to-many relationship between users and teams. A user can be on multiple teams (different contests), and a team has multiple members. It includes additional timestamp fields beyond the minimum foreign key requirements. These were kept intentionally as they serve a functional purpose in the application logic.
 
 |**Name** | **Type**|**Restrictions**|**Description**|**Characteristics** | **Links**|
 |:------: |:-------:|:--------------:|:-------------:|:-----------------: |:--------:|
@@ -186,7 +186,7 @@ Stores project submissions from teams. Each team can submit one project per cont
 ---
 
 ### **Table: judge_assignments**
-Junction table assigning judges to contests. Only assigned judges can score submissions for a contest. Prevents unauthorized judging and manages judge workload distribution.
+Junction table assigning judges to contests. Only assigned judges can score submissions for a contest. Prevents unauthorized judging and manages judge workload distribution. It includes additional timestamp fields beyond the minimum foreign key requirements. These were kept intentionally as they serve a functional purpose in the application logic.
 
 |**Name** | **Type**|**Restrictions**|**Description**|**Characteristics** | **Links**|
 |:------: |:-------:|:--------------:|:-------------:|:-----------------: |:--------:|
@@ -208,7 +208,7 @@ Stores individual scores from judges for each judging criterion. One judge can g
 |submission_id|uuid|not null|submission being scored||foreign key: submissions.id|
 |judge_id|uuid|not null|judge who gave this score||foreign key: users.id|
 |criteria_id|uuid|not null|criterion being evaluated||foreign key: judging_criteria.id|
-|score|int|not null, between 0 and max_score|numerical score awarded|||
+|score|int|not null|numerical score awarded, validated in application logic against criterion max_score|||
 |feedback|text||written comments from judge|nullable||
 |created_at|timestamp|not null|timestamp when score was submitted|default: current timestamp||
 |updated_at|timestamp||timestamp when score was last modified|allows judges to update scores||
@@ -260,17 +260,16 @@ The database implementation is fully completed in the project repository.
 The following items are provided as required:
 
 - **ORM models and relations**  
-  All database tables are implemented using TypeORM entities. The models define column types, constraints, primary keys, foreign keys, and relationships exactly as described in the database design section. Here we implemented Hexagonal Architecture which helps us to achive loose coupling between the application and database and also makes it easier to test the application. In the future, if we decide to switch to another database system, we can do it with minimal changes to the application code.
+  All database tables are implemented using TypeORM entities. The models define column types, constraints, primary keys, foreign keys, and relationships exactly as described in the database design section. Here we implemented Hexagonal Architecture which helps us to achieve loose coupling between the application and database and also makes it easier to test the application. In the future, if we decide to switch to another database system, we can do it with minimal changes to the application code.
 
 - **Database schema generation**  
-  The database schema is generated using TypeORM migrations. Migration files are included in the repository and can be executed to recreate the full database structure from scratch.
+  The database schema is created automatically by TypeORM using the `synchronize` option, which generates all tables and constraints directly from the entity definitions when the application starts.
 
 - **Populated database**  
   Seed scripts are implemented using the ORM models to populate the database with example data. The seed data includes users, contests, teams, submissions, judge assignments, and scores, allowing the database to be tested immediately.
 
 - **Database scripts**  
   Scripts for running migrations and seeds are provided via npm commands:
-  - `npm run typeorm migration:run`
   - `npm run seed:run`
 
 - **README documentation**  
@@ -280,7 +279,13 @@ The following items are provided as required:
   - instructions for configuring environment variables
   - step-by-step instructions to create, migrate, and populate the database
 
-No additional manual SQL steps are required. The database can be fully recreated and populated using the provided scripts and documentation.
+The database schema is created automatically when the application starts. Seed data is applied by running the provided seed script, as described in the README.
+
+---
+
+## Use of AI Tools
+
+AI tools were used to help understand TypeORM entity relationships and how to configure foreign keys and cascade delete rules correctly. AI was also used for language refinement when writing the database model descriptions in the wiki. All database design decisions, schema structure, entity implementations, and seed scripts were written and verified by the team.
 
 ---
 
