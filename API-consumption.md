@@ -500,7 +500,7 @@ Provide a diagram that shows how the service communicates with other parts in th
 ---
 #### Ecosystem Diagram
 
-![Auxiliary Service Communication Diagram](uploads/aux-service-diagram.png)
+![Auxiliary Service Communication Diagram](uploads/eco-system-diagram.png)
 
 ---
 
