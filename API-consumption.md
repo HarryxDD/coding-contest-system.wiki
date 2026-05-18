@@ -89,6 +89,7 @@ The terminal UI approach provides:
 | PATs | GET | `/pat` | List personal access tokens for the authenticated user |
 | PATs | POST | `/pat` | Create a new personal access token |
 | PATs | DELETE | `/pat/{id}` | Revoke / delete a personal access token |
+| Contests (update) | PATCH | `/contests/{id}` | Update contest fields (e.g. rename contest). |
 
 ---
 
@@ -171,7 +172,7 @@ Displays available contests retrieved from the API; user selects a contest to mo
 
 ![Contest Detail](uploads/cli-screenshots/contestdetail.png)
 
-Shows contest metadata (name, id, description, status, etc) and an option for watch the live leaderboard of the contest.
+Shows contest metadata (name, id, description, status, etc) and an option for watch the live leaderboard of the contest. User can also edit the name of the contest.
 
 ---
 
@@ -247,7 +248,7 @@ Notes:
 - `j`/`k` = navigate menu items, `Enter` = select, `q` = quit
 
 3) **Contest List / Contest Detail**
-- `j`/`k` = navigate, `Enter` = view/select, `r` = refresh, `n`/`p` = next/previous page, `b` = back, `q` = quit
+- `j`/`k` = navigate, `Enter` = view/select, `r` = refresh, `n`/`p` = next/previous page, `e` = edit/rename contest, `b` = back, `q` = quit
 
 4) **Live Leaderboard**
 - `Enter` / `w` = start/stop live watch (toggle), `b` / `Esc` = back, `q` = quit
