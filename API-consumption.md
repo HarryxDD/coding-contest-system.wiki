@@ -507,10 +507,10 @@ Provide a diagram that shows how the service communicates with other parts in th
 ---
 #### Ecosystem Diagram
 
-:pencil2: 
-<img width="1440" height="1040" alt="image" src="https://github.com/user-attachments/assets/6944733d-7fdf-4adf-91bc-18cfa75f0d95" />
+:pencil2: <img width="1544" height="1633" alt="Eco-system-Diagram" src="https://github.com/user-attachments/assets/bb2817a4-91fd-4281-8bdb-bfe30b651577" />
 
 ---
+
 ## Auxiliary service implementation
 
 <details>
