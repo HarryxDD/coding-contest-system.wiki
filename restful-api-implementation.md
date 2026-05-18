@@ -156,19 +156,19 @@ Our test suite covers all service and controller files which contain the actual 
 
 The following file categories are intentionally excluded from coverage targets:
 
-**Repository abstract classes** (`user.repository.ts`, `contest.repository.ts`, etc.) — these are abstract classes that define the repository interface. They contain no implementation, only method signatures. The actual implementations are TypeORM relational repositories which are thin query wrappers around the ORM. Testing these would mean testing TypeORM itself rather than our application logic.
+**Repository abstract classes** (`user.repository.ts`, `contest.repository.ts`, etc.): these are abstract classes that define the repository interface. They contain no implementation, only method signatures. The actual implementations are TypeORM relational repositories which are thin query wrappers around the ORM. Testing these would mean testing TypeORM itself rather than our application logic.
 
-**Domain classes** (`user.ts`, `contest.ts`, `team.ts`, etc.) — plain data container classes with no methods or business logic. They exist only to define the shape of domain objects.
+**Domain classes** (`user.ts`, `contest.ts`, `team.ts`, etc.): plain data container classes with no methods or business logic. They exist only to define the shape of domain objects.
 
-**DTO classes** — class definitions decorated with `class-validator` annotations. The validation behavior is provided entirely by the library and does not require separate tests.
+**DTO classes**: class definitions decorated with `class-validator` annotations. The validation behavior is provided entirely by the library and does not require separate tests.
 
-**Module files** — NestJS module definitions that wire together dependencies. They contain no logic.
+**Module files**: NestJS module definitions that wire together dependencies. They contain no logic.
 
-**`lower-case.transformer.ts`** — a single line utility function that calls `.toLowerCase().trim()` on a string. There are no branches or error paths to test.
+**`lower-case.transformer.ts`**: a single line utility function that calls `.toLowerCase().trim()` on a string. There are no branches or error paths to test.
 
-**`data-source.ts`** — database connection configuration that requires a live database to execute. It is covered implicitly by every E2E test that boots the application.
+**`data-source.ts`**: database connection configuration that requires a live database to execute. It is covered implicitly by every E2E test that boots the application.
 
-The files that matter for testing an API — the services that implement business rules and the controllers that handle HTTP requests — are all covered and tested. Services are tested with unit tests using mocked repositories, and controllers are tested with E2E tests using Supertest against a real running application instance.
+The files that matter for testing an API, the services that implement business rules and the controllers that handle HTTP requests, are all covered and tested. Services are tested with unit tests using mocked repositories, and controllers are tested with E2E tests using Supertest against a real running application instance.
 
 ---
 
