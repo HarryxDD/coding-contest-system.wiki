@@ -1,4 +1,4 @@
-![alt](url)# Important information for Deadline 5
+# Important information for Deadline 5
 
 
 :bangbang:&nbsp;&nbsp;**This chapter should be completed by Deadline 5** *(see course information at [Lovelace](http://lovelace.oulu.fi))*
@@ -7,8 +7,8 @@
 <details>
 <summary>
 :bookmark_tabs:&nbsp;&nbsp;<strong>Chapter summary</strong>
-</summary>![alt](url)
-![alt](url)
+</summary>
+
 <bloquote>
 In this section your group must design, implement and test a client application that uses the RESTful API implemented by you. If you utilize HTML and JavaScript, it is mandatory that the HTML is contained in static files. It means that your server cannot generate HTML dynamically (using PHP or JSP).  All modifications made to the webpage must be done in the client side using javascript. Of course,  you can use anchors (<a>) to load a new URL. Please, consider  the <a href="http://en.wikipedia.org/wiki/Same_origin_policy">Same Origin Policy"</a>  because it might cause problems to your client implementation. It is recommend to host the files in a local HTTP server and not directly in your file system. We will give you more instructions in Exercise 4. 
 
@@ -59,7 +59,7 @@ You must provide a description of the application. You must clarify which are th
 </details>
 
 ---
-:pencil2: *Write here your application description*
+
 ## Application Overview
 
 **Contest Results Watcher** is a real-time terminal-based monitoring client for the Coding Contest System API. It enables contest organizers and participants to watch live leaderboard updates as submissions are judged.
@@ -68,7 +68,7 @@ You must provide a description of the application. You must clarify which are th
 - Monitor contest progress in real-time with automatic polling (every N seconds)
 - View team rankings and score changes as they happen
 - Drill down into individual team submissions to review details and scores
-- Interactive team selection with **keyboard navigation**
+- Interactive team selection with keyboard navigation
 
 ### Why This Client
 The terminal UI approach provides:
@@ -108,8 +108,6 @@ Provide a use case diagram of your application. For each case, specify which is 
 
 ---
 
-
-:pencil2: *Draw your diagram here including a discussion of use cases*
 ## Use Case Diagram & API Resource Mapping
  
 ![Use Case Diagram](uploads/client-cli-usecase-diagram.png)
@@ -118,17 +116,17 @@ Provide a use case diagram of your application. For each case, specify which is 
  
 | Use Case | Actor | API Resources | Description |
 |----------|-------|---------------|-------------|
-| **UC1: Authenticate** | User | `POST /auth/login` | User enters email and password to authenticate and obtain a JWT for subsequent API calls |
-| **UC2: Select contest** | User | `GET /contests` | Fetches the list of available contests so the user can choose one to monitor |
-| **UC3: Monitor live leaderboard** | User | `GET /contests/{id}/submissions`, `GET /teams/{id}` | Application auto-polls submissions every N seconds, aggregates scores by team, displays a ranked leaderboard, and highlights rank/score changes with visual indicators |
-| **UC4: Review team submissions** | User | `GET /contests/{id}/submissions/{id}` | User navigates the leaderboard with j/k keys and presses Enter to drill into a selected team's individual submissions |
-| **UC5: View submission scores** *(«include» of UC4)* | User | `GET /submissions/{id}/scores` | Automatically triggered when reviewing a submission, it fetches per-test-case pass/fail detail for the selected submission |
-| **UC6: Manage PATs** | User | `GET /pat`, `POST /pat`, `DELETE /pat/{id}` | User views existing PATs, creates a new PAT, and revokes a PAT when it is no longer needed |
+| UC1: Authenticate | User | `POST /auth/login` | User enters email and password to authenticate and obtain a JWT for subsequent API calls |
+| UC2: Select contest | User | `GET /contests` | Fetches the list of available contests so the user can choose one to monitor |
+| UC3: Monitor live leaderboard | User | `GET /contests/{id}/submissions`, `GET /teams/{id}` | Application auto-polls submissions every N seconds, aggregates scores by team, displays a ranked leaderboard, and highlights rank/score changes with visual indicators |
+| UC4: Review team submissions | User | `GET /contests/{id}/submissions/{id}` | User navigates the leaderboard with j/k keys and presses Enter to drill into a selected team's individual submissions |
+| UC5: View submission scores *(«include» of UC4)* | User | `GET /submissions/{id}/scores` | Automatically triggered when reviewing a submission, it fetches per-test-case pass/fail detail for the selected submission |
+| UC6: Manage PATs | User | `GET /pat`, `POST /pat`, `DELETE /pat/{id}` | User views existing PATs, creates a new PAT, and revokes a PAT when it is no longer needed |
  
 ---
 
-
 ## Client design
+
 ### GUI layout
 
 <details>
@@ -144,7 +142,6 @@ Draw a diagram of the client layout. Students can use any software they want to 
 
 ---
 
-:pencil2: *Add your diagrams here*
 ## Terminal Screen Layouts
 
 ### **Screen 1: Login**
@@ -158,7 +155,7 @@ Initial entry screen where the users have to login using their pre-created accou
 
 ![Main Menu](uploads/cli-screenshots/mainmenu.png)
 
-The screen where the user chose their prefer action (browsing the contest, manage their personal access token, logout, or quit the client cli).
+The screen where the user chose their preferred action (browsing the contest, manage their personal access token, logout, or quit the client cli).
 
 ---
 
@@ -198,7 +195,7 @@ Lists all submissions for the selected team (or contest view) and an option to d
 
 ![Submission Detail](uploads/cli-screenshots/submissiondetails.png)
 
-Detailed view of a single submission including status, descriotion, total score and judgers' comments.
+Detailed view of a single submission including status, description, total score and judgers' comments.
 
 ---
 
@@ -226,15 +223,14 @@ Draw the screen workflow of your client (which are the possible screens that you
 
 ---
 
-:pencil2: *Add your diagrams here*
 ## Screen Navigation Workflow
 
-Start → **Login** (email/password) → **Main Menu** → choose action:
+Basic flow: Start → Login → Main Menu → Select an action
 
 - Option A: Browse contests → Contest List → Contest Detail → Live Leaderboard → Submission Detail
 - Option B: Personal Access Token (PAT) Management
 
-![PAT Management](uploads/navigation-flow.png)
+![Screen Navigation Workflow](uploads/client-screen-workflow.png)
 
 ```
 Notes:
@@ -306,63 +302,66 @@ Notes:
 
 ---
 
-:pencil2: *Implement your client and include a few screenshots of the final version of the client to show that meets the requirements*
 ## Implementation Summary
 
-### **Project Structure**
+The client is implemented as a Go CLI application with separate packages for API access, authentication, configuration, leaderboard handling, terminal UI, and polling.
+
+### Project Structure
 
 ```
 coding-contest-client-cli/
-├── README.md                 # Installation & usage guide
-├── Makefile                  # Build automation (lint, test, build, fmt)
-├── go.mod / go.sum          # Go dependency management
-├── .env.example             # Configuration template
+├── README.md
+├── Makefile
+├── go.mod / go.sum
+├── .env.example
 │
 ├── cmd/
 │   └── ccwatch/
-│       └── main.go          # CLI parsing & initialization
+│       └── main.go
 │
 └── internal/
-	 ├── api/                 # HTTP API client
-	 │   ├── client.go        # Contest System API calls (GetSubmissions, GetScores, etc)
-	 │   └── client_test.go   # Unit tests (pagination, auth, error handling)
-	 │
-	 ├── auth/                # Authentication & session
-	 │   ├── auth.go          # Login, PAT, session persistence
-	 │   └── auth_test.go     # Session save/load tests
-	 │
-	 ├── config/              # CLI configuration
-	 │   ├── config.go        # Config struct + validation (CCS_* env vars)
-	 │   └── config_test.go   # Config validation tests
-	 │
-	 ├── leaderboard/         # Business logic
-	 │   ├── leaderboard.go   # Build() & Diff() functions
-	 │   └── leaderboard_test.go  # Ranking & delta detection tests
-	 │
-	 ├── model/              # Data structs (shared)
-	 │   ├── submission.go
-	 │   ├── team.go
-	 │   ├── score.go
-	 │   └── snapshot.go
-	 │
-	 ├── tui/                # Terminal UI (Bubble Tea)
-	 │   ├── app.go          # Main state machine & Update/View
-	 │   ├── ui.go           # Screen renderers
-	 │   └── messages.go     # Message types
-	 │
-	 ├── ui/                 # Styling
-	 │   └── styles.go       # Lipgloss color/layout helpers
-	 │
-	 └── watch/              # Polling
-		  └── watch.go        # Timer-based polling loop
+    ├── api/
+    │   ├── client.go
+    │   └── client_test.go
+    │
+    ├── auth/
+    │   ├── auth.go
+    │   └── auth_test.go
+    │
+    ├── config/
+    │   ├── config.go
+    │   └── config_test.go
+    │
+    ├── leaderboard/
+    │   ├── leaderboard.go
+    │   └── leaderboard_test.go
+    │
+    ├── model/
+    │   ├── submission.go
+    │   ├── team.go
+    │   ├── score.go
+    │   └── snapshot.go
+    │
+    ├── tui/
+    │   ├── app.go
+    │   ├── ui.go
+    │   └── messages.go
+    │
+    ├── ui/
+    │   └── styles.go
+    │
+    └── watch/
+        └── watch.go
 ```
+
+The structure keeps the command entry point small while the main features are split into focused internal packages. Tests are included for API pagination, authentication, configuration validation, and leaderboard ranking logic.
 
 ### **Dependencies**
 
 ```go
 require (
-	 github.com/charmbracelet/bubbletea v0.26.6  // TUI framework
-	 github.com/charmbracelet/lipgloss  v0.10.0  // Terminal styling
+	 github.com/charmbracelet/bubbletea v0.26.6
+	 github.com/charmbracelet/lipgloss  v0.10.0
 )
 ```
 
@@ -396,8 +395,8 @@ go run ./cmd/ccwatch \
 ```bash
 make lint    # gofmt check + go vet
 make test    # go test ./... (all packages)
-make build   # Compile to binary
-make fmt     # Auto-format code
+make build   # compile to binary
+make fmt     # auto-format code
 ```
 
 **Test Coverage** (4 packages with tests):
@@ -408,7 +407,7 @@ make fmt     # Auto-format code
 
 **Run Tests:**
 ```bash
-make test  # Expected: ok for 4 packages, "?" for packages without tests
+make test  # expected: ok for 4 packages, "?" for packages without tests
 ```
 
 ### **Key Implementation Patterns**
@@ -456,9 +455,7 @@ make test  # Expected: ok for 4 packages, "?" for packages without tests
 
 ---
 
-
 # Auxiliary Service
-
 
 ## Service description
 ### Overview
@@ -476,17 +473,13 @@ You must provide a description of the service. You must clarify which are the go
 
 ---
 
-:pencil2: The Coding Contest Notification Service is a background service that keeps an eye on the main Contest API for changes and notifies subscribed users by email.
+The Coding Contest Notification Service is a separate background service that watches the main Contest API and sends email notifications to subscribed users.
 
-What it does:
+It polls the main API every 15 seconds and checks for contest changes such as contest activation, new submissions, leaderboard updates, and result changes. When a matching event is found, the service sends an email to users who subscribed to that type of notification. Failed emails are retried up to 3 times, and each notification is tracked so the same email is not sent twice.
 
-Polls the main API to see if there is a change in the contest 15 times a second.
-Identifies four types of events: contest activated, new submission, leaderboard change, results updated
-Sends e-mail to subscribers who have signed up for those events
-Retries up to 3 times on failed emails and will not send an email for the same fail twice.
-It is compatible with the primary API; how:
+The service reads from the main API using HTTP GET requests with a Bearer token. It keeps its own previous snapshot of the contest state and compares it with the latest API response to detect changes. The main API does not need to know about this service, so no webhooks or extra setup are required. Both services can run independently.
 
-The service only accesses the data from the main API via an HTTP GET request, which contains a Bearer token. Compares and contrasts two states to find differences. This service can be used without webhooks or special setup, and the main API isn't even aware of it. Both services operate independently.
+Sending email notifications directly from the main API would be problematic for several reasons. Email delivery involves SMTP connections, retry logic, and potentially slow external network calls that would block the API request cycle and increase response times for all users. Offloading this to a separate polling service means the main API stays fast and focused on its core job. The notification service also needs to maintain its own state to track what has already been notified, which does not belong in the main API layer.
 
 ---
 
@@ -507,7 +500,7 @@ Provide a diagram that shows how the service communicates with other parts in th
 ---
 #### Ecosystem Diagram
 
-:pencil2: <img width="1544" height="1633" alt="Eco-system-Diagram" src="https://github.com/user-attachments/assets/bb2817a4-91fd-4281-8bdb-bfe30b651577" />
+![Auxiliary Service Communication Diagram](uploads/aux-service-diagram.png)
 
 ---
 
@@ -542,11 +535,15 @@ Provide a diagram that shows how the service communicates with other parts in th
 
 ---
 
-:pencil2: *Do not need to write anything here. Implement your service*
+The auxiliary service source code is available at:
+
+[coding-contest-notification-service](https://github.com/khan-mubeen/coding-contest-notification-service)
+
+The repository contains the full implementation including the polling worker, REST API for subscription management, mailer module, and setup instructions in the README.
 
 ---
 
-### Use of AI-tools
+### Use of AI
 
 We used AI tools mainly for language refinement and formatting when drafting the documentation. We also used AI to help with repetitive UI-related code, especially for boilerplate screen rendering and layout helpers. In addition, we provided a detailed description to the AI so it could draft the diagram structure for us. All core implementation work was done manually by our team.
 
@@ -555,8 +552,10 @@ We used AI tools mainly for language refinement and formatting when drafting the
 ## Resources allocation
 |**Task** | **Student**|**Estimated time**|
 |:------: |:----------:|:----------------:|
-|||| 
-|||| 
-|||| 
-|||| 
-|||| 
+| Client CLI implementation (Go, TUI, leaderboard logic, polling) | Vu Truong, Mubeen Khan | 8h, 6h |
+| Client CLI testing and authentication module | Vu Truong | 2h |
+| Client wiki documentation, use case diagram, screen layouts | Mubeen Khan | 2h |
+| Auxiliary service core implementation (polling worker, mailer) | Eshmam Rayed, Muhammad Abdur Rehman | 3h, 3h |
+| Auxiliary service REST API and subscription management | Eshmam Rayed, Muhammad Abdur Rehman | 3h, 3h |
+| Auxiliary service wiki documentation and diagrams | Muhammad Abdur Rehman | 3h |
+| Final proofreading | Mubeen Khan | 2h |
